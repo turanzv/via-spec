@@ -9,11 +9,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Ring Arithmetic
 
-- [ ] **RING-01**: Polynomial ring type R_{n,q} supports add, subtract, multiply with negacyclic reduction mod (X^n + 1)
-- [ ] **RING-02**: Ring type supports configurable degree n (power of 2) and modulus q (arbitrary size)
-- [ ] **RING-03**: Ring type supports scalar multiplication, negation, and equality comparison
+- [x] **RING-01**: Polynomial ring type R_{n,q} supports add, subtract, multiply with negacyclic reduction mod (X^n + 1)
+- [x] **RING-02**: Ring type supports configurable degree n (power of 2) and modulus q (arbitrary size)
+- [x] **RING-03**: Ring type supports scalar multiplication, negation, and equality comparison
 - [x] **RING-04**: Ring type defined as Protocol interface enabling drop-in replacement (e.g., NTT-accelerated)
-- [ ] **RING-05**: Reference ring implementation uses schoolbook multiplication (clarity over performance)
+- [x] **RING-05**: Reference ring implementation uses schoolbook multiplication (clarity over performance)
 - [ ] **RING-06**: Ring embedding iota: R_{n2} -> R_{n1} (coefficients spread by factor d = n1/n2)
 - [ ] **RING-07**: Ring projection pi: R_{n1} -> R_{n2}^d (extract d sub-polynomials)
 
@@ -127,11 +127,11 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RING-01 | Phase 1 | Pending |
-| RING-02 | Phase 1 | Pending |
-| RING-03 | Phase 1 | Pending |
+| RING-01 | Phase 1 | Complete |
+| RING-02 | Phase 1 | Complete |
+| RING-03 | Phase 1 | Complete |
 | RING-04 | Phase 1 | Complete |
-| RING-05 | Phase 1 | Pending |
+| RING-05 | Phase 1 | Complete |
 | RING-06 | Phase 2 | Pending |
 | RING-07 | Phase 2 | Pending |
 | ENC-01 | Phase 3 | Pending |
