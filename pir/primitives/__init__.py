@@ -3,4 +3,6 @@
 Re-exports core primitives for convenience.
 """
 
-__all__: list[str] = []
+from pir.primitives.params import PIRParams
+
+__all__ = ["PIRParams"]
