@@ -51,11 +51,11 @@ Plans:
   1. Approximate gadget decomposition with configurable base B and depth l produces signed balanced digits, and reconstructing from the decomposition recovers the original element (within the gadget approximation)
   2. Ring embedding iota: R_{n2} -> R_{n1} correctly spreads coefficients by factor d = n1/n2, and the result is a valid element of R_{n1}
   3. Ring projection pi: R_{n1} -> R_{n2}^d correctly extracts d sub-polynomials, and applying iota then pi (or pi then iota) satisfies the expected roundtrip properties
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md — Gadget decomposition with TDD (gadget_vector, gadget_decompose, reconstruct)
+- [ ] 02-02-PLAN.md — Ring embedding/projection with TDD (embed_at, project_at, embed, project), re-exports, module docs
 
 ### Phase 3: RLWE Encryption and Ciphertext Operations
 **Goal**: RLWE encryption and decryption work correctly, and the full ciphertext type hierarchy (RLev, RGSW) supports homomorphic multiplication via external product
@@ -173,7 +173,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Ring Foundation | 3/3 | Complete | 2026-03-09 |
-| 2. Gadget Decomposition and Ring Geometry | 0/0 | Not started | - |
+| 2. Gadget Decomposition and Ring Geometry | 0/2 | Not started | - |
 | 3. RLWE Encryption and Ciphertext Operations | 0/0 | Not started | - |
 | 4. Modulus Switching and Ring Switching | 0/0 | Not started | - |
 | 5. Homomorphic Gates | 0/0 | Not started | - |
