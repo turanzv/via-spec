@@ -5,6 +5,8 @@ unoptimized reference implementation for the VIA-C Private Information
 Retrieval scheme.
 """
 
+from pir.primitives.params import PIRParams
+from pir.primitives.sampling import DeterministicSampler
 from pir.protocols import RingElement
 
-__all__ = ["RingElement"]
+__all__ = ["RingElement", "PIRParams", "DeterministicSampler"]
