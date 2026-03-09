@@ -4,8 +4,10 @@
 
 Foundational building blocks for the VIA-C PIR reference specification.
 Contains polynomial ring arithmetic over R_{n,q} = Z_q[X]/(X^n + 1),
-immutable protocol parameters, and a deterministic SHAKE-256 sampler for
-cross-language reproducible random generation.
+immutable protocol parameters, a deterministic SHAKE-256 sampler for
+cross-language reproducible random generation, approximate gadget
+decomposition for homomorphic multiplication, and ring embedding/projection
+operations for mapping polynomials between rings of different dimensions.
 
 ## Modules
 
@@ -108,6 +110,67 @@ key = sampler.ternary_poly(n=64)
 # Deterministic: same seed always produces the same output
 s2 = DeterministicSampler(b"my-fixed-seed")
 assert sampler.uniform_poly(4, 17) != s2.uniform_poly(4, 17)  # Already consumed
+```
+
+### gadget.py - Approximate Gadget Decomposition
+
+**Purpose:** VIA approximate gadget decomposition (Section 2.2) for breaking ring
+elements into low-norm components used in homomorphic multiplication. Uses VIA's
+convention where the gadget vector is g = [q/B, q/B^2, ..., q/B^l], not the
+standard GSW convention [1, B, B^2, ...].
+
+**Public API:**
+- `gadget_vector(q, base, depth)` -- Compute gadget vector [round(q/B), ..., round(q/B^l)]
+- `gadget_decompose(elem, base, depth)` -- Decompose ring element into signed balanced digits in (-B/2, B/2]
+- `reconstruct(digits, q, base)` -- Reconstruct from digits: sum(digits[i] * round(q/B^{i+1}))
+
+**Usage example:**
+```python
+from pir.primitives.gadget import gadget_decompose, gadget_vector, reconstruct
+from pir.primitives.ring import PolynomialRing
+
+# Gadget vector for q=97, base=4, depth=2
+gv = gadget_vector(97, 4, 2)  # [24, 6]
+
+# Decompose a ring element
+elem = PolynomialRing.from_coefficients([50, 23, 77, 11], n=4, q=97)
+digits = gadget_decompose(elem, base=4, depth=2)
+
+# Reconstruct (approximate): recovered ~ elem
+recovered = reconstruct(digits, q=97, base=4)
+```
+
+### ring_ops.py - Ring Embedding and Projection
+
+**Purpose:** Ring embedding (iota) and projection (pi) operations from VIA
+Section 3, page 7. Maps polynomials between rings of different dimensions
+R_{n2,q} and R_{n1,q} where d = n1/n2. Used for record packing in SetupDB
+(Phase 8) and dimension reduction in ring switching (Phase 4).
+
+**Public API:**
+- `embed_at(elem, slot, d, target_n)` -- Embed element at slot j: iota_j maps f_i x^i -> f_i x^{d*i+j}
+- `project_at(elem, slot, target_n)` -- Project to extract slot j: pi_j maps f_i x^i -> f_{d*i+j} x^i
+- `embed(elems, target_n)` -- Pack d elements into one: sum of embed_at for each slot
+- `project(elem, target_n)` -- Extract all d sub-polynomials: list of project_at for each slot
+
+**Roundtrip property:** `project(embed([f0, ..., f_{d-1}], n1), n2) == [f0, ..., f_{d-1}]`
+
+**Usage example:**
+```python
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.ring_ops import embed, project
+
+# Pack 4 elements of R_{4,17} into one element of R_{16,17}
+f0 = PolynomialRing.from_coefficients([1, 2, 3, 4], n=4, q=17)
+f1 = PolynomialRing.from_coefficients([5, 6, 7, 8], n=4, q=17)
+f2 = PolynomialRing.from_coefficients([9, 10, 11, 12], n=4, q=17)
+f3 = PolynomialRing.from_coefficients([13, 14, 15, 16], n=4, q=17)
+
+packed = embed([f0, f1, f2, f3], target_n=16)
+
+# Extract back: roundtrip recovers original elements
+recovered = project(packed, target_n=4)
+assert recovered == [f0, f1, f2, f3]
 ```
 
 ## Protocol Interface
