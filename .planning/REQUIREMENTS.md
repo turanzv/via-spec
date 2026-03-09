@@ -25,7 +25,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ENC-04**: Encrypt produces (A, AS + E + M) tuple; Decrypt computes floor((B - AS) / Delta)
 - [ ] **ENC-05**: RLev ciphertext type (tuple of l RLWE ciphertexts at gadget-scaled messages)
 - [ ] **ENC-06**: RGSW ciphertext type (pair of RLev: RLev(-SM) x RLev(M))
-- [ ] **ENC-07**: Approximate gadget decomposition with configurable base B and depth l (signed balanced representation)
+- [x] **ENC-07**: Approximate gadget decomposition with configurable base B and depth l (signed balanced representation)
 - [ ] **ENC-08**: Gadget product: plaintext x RLev -> RLWE via inner product with decomposition
 - [ ] **ENC-09**: External product: RGSW x RLWE -> RLWE (homomorphic multiplication)
 - [ ] **ENC-10**: RLWE key switching via gadget product with key-switching key (RLev)
@@ -140,7 +140,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | ENC-04 | Phase 3 | Pending |
 | ENC-05 | Phase 3 | Pending |
 | ENC-06 | Phase 3 | Pending |
-| ENC-07 | Phase 2 | Pending |
+| ENC-07 | Phase 2 | Complete |
 | ENC-08 | Phase 3 | Pending |
 | ENC-09 | Phase 3 | Pending |
 | ENC-10 | Phase 3 | Pending |
