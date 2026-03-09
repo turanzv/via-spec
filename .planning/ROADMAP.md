@@ -36,11 +36,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Algebraic properties hold: commutativity, associativity, distributivity over addition, scalar multiplication, negation, and equality comparison all behave correctly
   4. The ring type is defined as a typing.Protocol, and the reference implementation satisfies it (mypy-verifiable structural subtyping)
   5. A PIRParams dataclass exists with configurable n1, n2, moduli chain, gadget bases/depths, key distributions, and security parameter
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md — Project scaffolding, RingElement Protocol, PIRParams dataclass, DeterministicSampler
+- [ ] 01-02-PLAN.md — PolynomialRing implementation with TDD (negacyclic arithmetic, algebraic properties)
+- [ ] 01-03-PLAN.md — PIRParams/Sampler tests, module documentation
 
 ### Phase 2: Gadget Decomposition and Ring Geometry
 **Goal**: Gadget decomposition breaks ring elements into low-norm components, and ring embedding/projection correctly maps between rings of different dimensions
@@ -171,7 +172,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Ring Foundation | 0/0 | Not started | - |
+| 1. Ring Foundation | 0/3 | Planning complete | - |
 | 2. Gadget Decomposition and Ring Geometry | 0/0 | Not started | - |
 | 3. RLWE Encryption and Ciphertext Operations | 0/0 | Not started | - |
 | 4. Modulus Switching and Ring Switching | 0/0 | Not started | - |
