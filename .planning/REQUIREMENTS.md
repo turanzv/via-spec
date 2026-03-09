@@ -94,6 +94,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
 - [ ] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
 - [ ] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
+- [ ] **DIAG-05**: Module-level documentation: every package directory has a README.md describing the module's purpose, API surface, and usage examples; all public classes and functions have docstrings
 
 ## v2 Requirements
 
@@ -126,70 +127,71 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RING-01 | — | Pending |
-| RING-02 | — | Pending |
-| RING-03 | — | Pending |
-| RING-04 | — | Pending |
-| RING-05 | — | Pending |
-| RING-06 | — | Pending |
-| RING-07 | — | Pending |
-| ENC-01 | — | Pending |
-| ENC-02 | — | Pending |
-| ENC-03 | — | Pending |
-| ENC-04 | — | Pending |
-| ENC-05 | — | Pending |
-| ENC-06 | — | Pending |
-| ENC-07 | — | Pending |
-| ENC-08 | — | Pending |
-| ENC-09 | — | Pending |
-| ENC-10 | — | Pending |
-| OPS-01 | — | Pending |
-| OPS-02 | — | Pending |
-| OPS-03 | — | Pending |
-| GATE-01 | — | Pending |
-| GATE-02 | — | Pending |
-| GATE-03 | — | Pending |
-| GATE-04 | — | Pending |
-| GATE-05 | — | Pending |
-| CONV-01 | — | Pending |
-| CONV-02 | — | Pending |
-| CONV-03 | — | Pending |
-| CONV-04 | — | Pending |
-| CONV-05 | — | Pending |
-| COMP-01 | — | Pending |
-| COMP-02 | — | Pending |
-| COMP-03 | — | Pending |
-| COMP-04 | — | Pending |
-| COMP-05 | — | Pending |
-| COMP-06 | — | Pending |
-| PROT-01 | — | Pending |
-| PROT-02 | — | Pending |
-| PROT-03 | — | Pending |
-| PROT-04 | — | Pending |
-| PROT-05 | — | Pending |
-| PROT-06 | — | Pending |
-| PARAM-01 | — | Pending |
-| PARAM-02 | — | Pending |
-| PARAM-03 | — | Pending |
-| TEST-01 | — | Pending |
-| TEST-02 | — | Pending |
-| TEST-03 | — | Pending |
-| TEST-04 | — | Pending |
-| TEST-05 | — | Pending |
-| TEST-06 | — | Pending |
-| TEST-07 | — | Pending |
-| TEST-08 | — | Pending |
-| TEST-09 | — | Pending |
-| DIAG-01 | — | Pending |
-| DIAG-02 | — | Pending |
-| DIAG-03 | — | Pending |
-| DIAG-04 | — | Pending |
+| RING-01 | Phase 1 | Pending |
+| RING-02 | Phase 1 | Pending |
+| RING-03 | Phase 1 | Pending |
+| RING-04 | Phase 1 | Pending |
+| RING-05 | Phase 1 | Pending |
+| RING-06 | Phase 2 | Pending |
+| RING-07 | Phase 2 | Pending |
+| ENC-01 | Phase 3 | Pending |
+| ENC-02 | Phase 3 | Pending |
+| ENC-03 | Phase 3 | Pending |
+| ENC-04 | Phase 3 | Pending |
+| ENC-05 | Phase 3 | Pending |
+| ENC-06 | Phase 3 | Pending |
+| ENC-07 | Phase 2 | Pending |
+| ENC-08 | Phase 3 | Pending |
+| ENC-09 | Phase 3 | Pending |
+| ENC-10 | Phase 3 | Pending |
+| OPS-01 | Phase 4 | Pending |
+| OPS-02 | Phase 4 | Pending |
+| OPS-03 | Phase 4 | Pending |
+| GATE-01 | Phase 5 | Pending |
+| GATE-02 | Phase 5 | Pending |
+| GATE-03 | Phase 5 | Pending |
+| GATE-04 | Phase 5 | Pending |
+| GATE-05 | Phase 5 | Pending |
+| CONV-01 | Phase 6 | Pending |
+| CONV-02 | Phase 6 | Pending |
+| CONV-03 | Phase 6 | Pending |
+| CONV-04 | Phase 6 | Pending |
+| CONV-05 | Phase 5 | Pending |
+| COMP-01 | Phase 7 | Pending |
+| COMP-02 | Phase 7 | Pending |
+| COMP-03 | Phase 7 | Pending |
+| COMP-04 | Phase 7 | Pending |
+| COMP-05 | Phase 7 | Pending |
+| COMP-06 | Phase 7 | Pending |
+| PROT-01 | Phase 8 | Pending |
+| PROT-02 | Phase 8 | Pending |
+| PROT-03 | Phase 8 | Pending |
+| PROT-04 | Phase 8 | Pending |
+| PROT-05 | Phase 8 | Pending |
+| PROT-06 | Phase 8 | Pending |
+| PARAM-01 | Phase 1 | Pending |
+| PARAM-02 | Phase 8 | Pending |
+| PARAM-03 | Phase 8 | Pending |
+| TEST-01 | Phase 1 | Pending |
+| TEST-02 | Phase 3 | Pending |
+| TEST-03 | Phase 5 | Pending |
+| TEST-04 | Phase 6 | Pending |
+| TEST-05 | Phase 7 | Pending |
+| TEST-06 | Phase 7 | Pending |
+| TEST-07 | Phase 8 | Pending |
+| TEST-08 | Phase 9 | Pending |
+| TEST-09 | Phase 9 | Pending |
+| DIAG-01 | Phase 3 | Pending |
+| DIAG-02 | Phase 9 | Pending |
+| DIAG-03 | Phase 9 | Pending |
+| DIAG-04 | Phase 8 | Pending |
+| DIAG-05 | All Phases | Pending |
 
 **Coverage:**
-- v1 requirements: 53 total
-- Mapped to phases: 0
-- Unmapped: 53 ⚠️
+- v1 requirements: 54 total
+- Mapped to phases: 54
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-08*
-*Last updated: 2026-03-08 after initial definition*
+*Last updated: 2026-03-08 after roadmap creation*
