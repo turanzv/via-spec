@@ -172,7 +172,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Ring Foundation | 0/3 | Planning complete | - |
+| 1. Ring Foundation | 1/3 | In Progress|  |
 | 2. Gadget Decomposition and Ring Geometry | 0/0 | Not started | - |
 | 3. RLWE Encryption and Ciphertext Operations | 0/0 | Not started | - |
 | 4. Modulus Switching and Ring Switching | 0/0 | Not started | - |

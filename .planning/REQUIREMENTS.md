@@ -12,7 +12,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **RING-01**: Polynomial ring type R_{n,q} supports add, subtract, multiply with negacyclic reduction mod (X^n + 1)
 - [ ] **RING-02**: Ring type supports configurable degree n (power of 2) and modulus q (arbitrary size)
 - [ ] **RING-03**: Ring type supports scalar multiplication, negation, and equality comparison
-- [ ] **RING-04**: Ring type defined as Protocol interface enabling drop-in replacement (e.g., NTT-accelerated)
+- [x] **RING-04**: Ring type defined as Protocol interface enabling drop-in replacement (e.g., NTT-accelerated)
 - [ ] **RING-05**: Reference ring implementation uses schoolbook multiplication (clarity over performance)
 - [ ] **RING-06**: Ring embedding iota: R_{n2} -> R_{n1} (coefficients spread by factor d = n1/n2)
 - [ ] **RING-07**: Ring projection pi: R_{n1} -> R_{n2}^d (extract d sub-polynomials)
@@ -72,7 +72,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Parameters
 
-- [ ] **PARAM-01**: Parameterizable PIRParams dataclass (n1, n2, moduli chain q1>q2>q3>q4>p, gadget bases/depths, key distributions, security parameter)
+- [x] **PARAM-01**: Parameterizable PIRParams dataclass (n1, n2, moduli chain q1>q2>q3>q4>p, gadget bases/depths, key distributions, security parameter)
 - [ ] **PARAM-02**: Small/toy parameter preset for fast testing (e.g., n1=64, n2=16, small moduli — mathematically correct but not secure)
 - [ ] **PARAM-03**: Realistic parameter preset targeting <=1GB database with 32-byte records (matching paper's concrete parameters)
 
@@ -130,7 +130,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | RING-01 | Phase 1 | Pending |
 | RING-02 | Phase 1 | Pending |
 | RING-03 | Phase 1 | Pending |
-| RING-04 | Phase 1 | Pending |
+| RING-04 | Phase 1 | Complete |
 | RING-05 | Phase 1 | Pending |
 | RING-06 | Phase 2 | Pending |
 | RING-07 | Phase 2 | Pending |
@@ -169,7 +169,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PROT-04 | Phase 8 | Pending |
 | PROT-05 | Phase 8 | Pending |
 | PROT-06 | Phase 8 | Pending |
-| PARAM-01 | Phase 1 | Pending |
+| PARAM-01 | Phase 1 | Complete |
 | PARAM-02 | Phase 8 | Pending |
 | PARAM-03 | Phase 8 | Pending |
 | TEST-01 | Phase 1 | Pending |
