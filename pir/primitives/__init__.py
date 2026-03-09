@@ -3,8 +3,16 @@
 Re-exports core primitives for convenience.
 """
 
+from pir.primitives.gadget import gadget_decompose, gadget_vector, reconstruct
 from pir.primitives.params import PIRParams
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.sampling import DeterministicSampler
 
-__all__ = ["PIRParams", "PolynomialRing", "DeterministicSampler"]
+__all__ = [
+    "PIRParams",
+    "PolynomialRing",
+    "DeterministicSampler",
+    "gadget_decompose",
+    "gadget_vector",
+    "reconstruct",
+]
