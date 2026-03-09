@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-01 gadget decomposition
-last_updated: "2026-03-09T22:17:49Z"
-last_activity: 2026-03-09 -- Completed 02-01 VIA approximate gadget decomposition (TDD)
+stopped_at: Completed 02-02 ring embedding and projection
+last_updated: "2026-03-09T22:26:31Z"
+last_activity: 2026-03-09 -- Completed 02-02 ring embedding/projection (TDD), Phase 2 complete
 progress:
   total_phases: 9
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_plans: 2
+  percent: 100
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 2: Gadget Decomposition and Ring Geometry
+**Current focus:** Phase 2 complete. Ready for Phase 3: Encryption Primitives
 
 ## Current Position
 
-Phase: 2 of 9 (Gadget Decomposition and Ring Geometry)
-Plan: 1 of 2 in current phase
-Status: Executing
-Last activity: 2026-03-09 -- Completed 02-01 VIA approximate gadget decomposition (TDD)
+Phase: 2 of 9 (Gadget Decomposition and Ring Geometry) -- COMPLETE
+Plan: 2 of 2 in current phase
+Status: Phase Complete
+Last activity: 2026-03-09 -- Completed 02-02 ring embedding/projection (TDD), Phase 2 complete
 
-Progress: [█████░░░░░] 50%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 4.5min
-- Total execution time: 0.3 hours
+- Total plans completed: 5
+- Average duration: 4.6min
+- Total execution time: 0.4 hours
 
 **By Phase:**
 
@@ -47,10 +47,11 @@ Progress: [█████░░░░░] 50%
 | 01 | P02 | 4min | 2 | 4 |
 | 01 | P03 | 3min | 2 | 4 |
 | 02 | P01 | 7min | 3 | 3 |
+| 02 | P02 | 5min | 3 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 4min, 4min, 3min, 7min
-- Trend: Stable (P01 longer due to algorithm debugging)
+- Last 5 plans: 4min, 3min, 7min, 5min
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -73,6 +74,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Scale-then-extract algorithm for VIA gadget decomposition (scale c to B^l/q range, extract digits, reverse to MSB-first)
 - [Phase 02]: MSB-first digit ordering: result[0] multiplies g[0]=q/B (largest gadget entry)
 - [Phase 02]: Integer-only rounding for scaling: (|c|*B^l + q//2) // q avoids float precision
+- [Phase 02]: Direct coefficient placement for embedding: zero-init target array, place at stride*i+slot positions
+- [Phase 02]: Embed as sum of embed_at: full packing via PolynomialRing addition of per-slot embeddings
+- [Phase 02]: pir/__init__.py unchanged: utility functions at pir.primitives level only, matching established pattern
 
 ### Pending Todos
 
@@ -84,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-09T22:17:49Z
-Stopped at: Completed 02-01 gadget decomposition
-Resume file: .planning/phases/02-gadget-decomposition-and-ring-geometry/02-01-SUMMARY.md
+Last session: 2026-03-09T22:26:31Z
+Stopped at: Completed 02-02 ring embedding and projection -- Phase 2 complete
+Resume file: .planning/phases/02-gadget-decomposition-and-ring-geometry/02-02-SUMMARY.md

@@ -14,8 +14,8 @@ This roadmap builds the VIA-C PIR reference specification bottom-up along the ma
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Ring Foundation** - Polynomial ring arithmetic, Protocol interface, project scaffolding, and core parameter type
-- [ ] **Phase 2: Gadget Decomposition and Ring Geometry** - Gadget decomposition, ring embedding, ring projection
+- [x] **Phase 1: Ring Foundation** - Polynomial ring arithmetic, Protocol interface, project scaffolding, and core parameter type
+- [x] **Phase 2: Gadget Decomposition and Ring Geometry** - Gadget decomposition, ring embedding, ring projection
 - [ ] **Phase 3: RLWE Encryption and Ciphertext Operations** - RLWE encrypt/decrypt, RLev/RGSW types, gadget product, external product, key switching
 - [ ] **Phase 4: Modulus Switching and Ring Switching** - Modulus switching, ring-switching key generation, ring switching
 - [ ] **Phase 5: Homomorphic Gates** - CMux, DMux, recursive tree variants, controlled rotation, RLWE-to-RGSW conversion
@@ -39,9 +39,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Project scaffolding, RingElement Protocol, PIRParams dataclass, DeterministicSampler
-- [ ] 01-02-PLAN.md — PolynomialRing implementation with TDD (negacyclic arithmetic, algebraic properties)
-- [ ] 01-03-PLAN.md — PIRParams/Sampler tests, module documentation
+- [x] 01-01-PLAN.md — Project scaffolding, RingElement Protocol, PIRParams dataclass, DeterministicSampler
+- [x] 01-02-PLAN.md — PolynomialRing implementation with TDD (negacyclic arithmetic, algebraic properties)
+- [x] 01-03-PLAN.md — PIRParams/Sampler tests, module documentation
 
 ### Phase 2: Gadget Decomposition and Ring Geometry
 **Goal**: Gadget decomposition breaks ring elements into low-norm components, and ring embedding/projection correctly maps between rings of different dimensions
@@ -54,8 +54,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Gadget decomposition with TDD (gadget_vector, gadget_decompose, reconstruct)
-- [ ] 02-02-PLAN.md — Ring embedding/projection with TDD (embed_at, project_at, embed, project), re-exports, module docs
+- [x] 02-01-PLAN.md — Gadget decomposition with TDD (gadget_vector, gadget_decompose, reconstruct)
+- [x] 02-02-PLAN.md — Ring embedding/projection with TDD (embed_at, project_at, embed, project), re-exports, module docs
 
 ### Phase 3: RLWE Encryption and Ciphertext Operations
 **Goal**: RLWE encryption and decryption work correctly, and the full ciphertext type hierarchy (RLev, RGSW) supports homomorphic multiplication via external product
