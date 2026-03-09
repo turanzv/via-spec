@@ -8,7 +8,6 @@ distributions, and security parameter. All invariants are validated
 on construction.
 """
 
-import math
 from dataclasses import dataclass
 
 _VALID_KEY_DISTS = {"ternary", "bounded_uniform", "gaussian"}
@@ -148,7 +147,7 @@ class PIRParams:
     @property
     def delta(self) -> int:
         """Encoding scale delta = ceil(q1 / p)."""
-        return math.ceil(self.q1 / self.p)
+        return -(-self.q1 // self.p)
 
     @property
     def log_n1(self) -> int:
