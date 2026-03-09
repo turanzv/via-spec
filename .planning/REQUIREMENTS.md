@@ -78,7 +78,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Test Suite
 
-- [ ] **TEST-01**: Unit tests for polynomial ring arithmetic (add, multiply, negacyclic reduction, embedding, projection, algebraic properties)
+- [x] **TEST-01**: Unit tests for polynomial ring arithmetic (add, multiply, negacyclic reduction, embedding, projection, algebraic properties)
 - [ ] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
 - [ ] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
 - [ ] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
@@ -172,7 +172,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PARAM-01 | Phase 1 | Complete |
 | PARAM-02 | Phase 8 | Pending |
 | PARAM-03 | Phase 8 | Pending |
-| TEST-01 | Phase 1 | Pending |
+| TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 3 | Pending |
 | TEST-03 | Phase 5 | Pending |
 | TEST-04 | Phase 6 | Pending |
