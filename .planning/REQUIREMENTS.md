@@ -54,9 +54,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Query and Response Compression
 
-- [ ] **COMP-01**: QueryCompSetup: generate LWE-to-RLWE conversion keys and RLWE-to-RGSW key
-- [ ] **COMP-02**: QueryComp: compress index into O(log N) LWE ciphertexts (encrypt control/select/rotation bits at gadget-scaled levels)
-- [ ] **COMP-03**: QueryDecomp: server decompresses LWE query to RGSW ciphertexts via LWEtoRLWE + RLWEtoRGSW
+- [x] **COMP-01**: QueryCompSetup: generate LWE-to-RLWE conversion keys and RLWE-to-RGSW key
+- [x] **COMP-02**: QueryComp: compress index into O(log N) LWE ciphertexts (encrypt control/select/rotation bits at gadget-scaled levels)
+- [x] **COMP-03**: QueryDecomp: server decompresses LWE query to RGSW ciphertexts via LWEtoRLWE + RLWEtoRGSW
 - [ ] **COMP-04**: RespCompSetup: generate ring-switching key from S1 to S2
 - [ ] **COMP-05**: RespComp: compress answer via ModSwitch + RingSwitch (R_{n1,q2} -> R_{n2,q3})
 - [ ] **COMP-06**: RespCompRecover: client decrypts compressed answer to recover plaintext record
@@ -82,7 +82,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
 - [x] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
 - [x] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
-- [ ] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
+- [x] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
 - [ ] **TEST-06**: Unit tests for response compression (RespComp -> RespCompRecover recovers plaintext)
 - [ ] **TEST-07**: End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover returns correct record)
 - [ ] **TEST-08**: Cross-implementation test vectors with deterministic seeding (SHAKE-256 counter-mode PRG, fixed seeds, reproducible outputs)
@@ -157,9 +157,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | CONV-03 | Phase 6 | Complete |
 | CONV-04 | Phase 6 | Complete |
 | CONV-05 | Phase 5 | Complete |
-| COMP-01 | Phase 7 | Pending |
-| COMP-02 | Phase 7 | Pending |
-| COMP-03 | Phase 7 | Pending |
+| COMP-01 | Phase 7 | Complete |
+| COMP-02 | Phase 7 | Complete |
+| COMP-03 | Phase 7 | Complete |
 | COMP-04 | Phase 7 | Pending |
 | COMP-05 | Phase 7 | Pending |
 | COMP-06 | Phase 7 | Pending |
@@ -176,7 +176,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-02 | Phase 3 | Complete |
 | TEST-03 | Phase 5 | Complete |
 | TEST-04 | Phase 6 | Complete |
-| TEST-05 | Phase 7 | Pending |
+| TEST-05 | Phase 7 | Complete |
 | TEST-06 | Phase 7 | Pending |
 | TEST-07 | Phase 8 | Pending |
 | TEST-08 | Phase 9 | Pending |

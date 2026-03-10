@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 7 context gathered
-last_updated: "2026-03-10T08:00:50.331Z"
-last_activity: 2026-03-10 -- Completed 06-02 conv_d cascade and LWE-to-RLWE conversion
+status: in-progress
+stopped_at: Completed 07-01 query compression
+last_updated: "2026-03-10T18:51:06Z"
+last_activity: 2026-03-10 -- Completed 07-01 query compression pipeline
 progress:
   total_phases: 9
   completed_phases: 6
-  total_plans: 13
-  completed_plans: 13
-  percent: 95
+  total_plans: 15
+  completed_plans: 14
+  percent: 96
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 6 complete -- LWE-to-RLWE conversion pipeline ready for Phase 7 (QueryDecomp)
+**Current focus:** Phase 7 in progress -- Query compression complete, response compression next
 
 ## Current Position
 
-Phase: 6 of 9 (LWE-to-RLWE Conversion) -- COMPLETE
-Plan: 2 of 2 in current phase (2 complete)
-Status: Phase 6 complete, ready for Phase 7
-Last activity: 2026-03-10 -- Completed 06-02 conv_d cascade and LWE-to-RLWE conversion
+Phase: 7 of 9 (Query and Response Compression)
+Plan: 1 of 2 in current phase (1 complete)
+Status: Plan 07-01 complete, ready for 07-02
+Last activity: 2026-03-10 -- Completed 07-01 query compression pipeline
 
-Progress: [██████████░] 95% (Phase 6 complete, Plan 2/2)
+Progress: [██████████░] 96% (Phase 7, Plan 1/2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
-- Average duration: 5.6min
-- Total execution time: 1.2 hours
+- Total plans completed: 14
+- Average duration: 5.4min
+- Total execution time: 1.3 hours
 
 **By Phase:**
 
@@ -56,9 +56,10 @@ Progress: [██████████░] 95% (Phase 6 complete, Plan 2/2)
 | 05 | P02 | 3min | 2 | 2 |
 | 06 | P01 | 3min | 1 | 4 |
 | 06 | P02 | 12min | 2 | 5 |
+| 07 | P01 | 4min | 2 | 3 |
 
 **Recent Trend:**
-- Last 5 plans: 10min, 10min, 3min, 3min, 12min
+- Last 5 plans: 10min, 3min, 3min, 12min, 4min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Phase 06]: encrypt_lwe uses scalar arithmetic with degree-1 PolynomialRing wrappers
 - [Phase 06]: Per-component key-switching for Conv_2 (2*(n-1) keys) instead of Insert+KeySwitch+Extract (2*log2(n) keys)
 - [Phase 06]: Intermediate MLWE keys derived from RLWE key via project_at(S, j, 2^k)
+- [Phase 07]: Raw LWE encryption (_encrypt_lwe_raw) without Delta scaling for gadget-level bit values
+- [Phase 07]: DMux bits MSB-first, CMux/CRot bits LSB-first matching Phase 5 tree conventions
+- [Phase 07]: n2 parameter added to query_comp/query_decomp for rotation bit count from n1/n2
 
 ### Pending Todos
 
@@ -115,6 +119,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T08:00:50.320Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-query-and-response-compression/07-CONTEXT.md
+Last session: 2026-03-10T18:51:06Z
+Stopped at: Completed 07-01 query compression
+Resume file: .planning/phases/07-query-and-response-compression/07-01-SUMMARY.md
