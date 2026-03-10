@@ -1,0 +1,217 @@
+"""Tests for VIA-C parameter presets, PublicParams, and setup_db.
+
+Tests cover:
+- Parameter preset validation (TOY_PARAMS, REALISTIC_PARAMS)
+- create_params factory function
+- PublicParams validation
+- setup_db database encoding with record recovery
+- Protocol interface importability
+- Module-level exports from pir.via_c
+"""
+
+import pytest
+
+from pir.primitives.params import PIRParams
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.ring_ops import project
+from pir.via_c.params import (
+    REALISTIC_PARAMS,
+    TOY_PARAMS,
+    CompressedQuery,
+    PublicParams,
+    create_params,
+    setup_db,
+)
+
+
+class TestParams:
+    """Tests for parameter presets and create_params factory."""
+
+    def test_toy_params_valid(self) -> None:
+        """TOY_PARAMS constructs without error, has expected n1=64, n2=16, d=4."""
+        assert TOY_PARAMS.n1 == 64
+        assert TOY_PARAMS.n2 == 16
+        assert TOY_PARAMS.d == 4
+        assert TOY_PARAMS.security_param == 0
+
+    def test_realistic_params_valid(self) -> None:
+        """REALISTIC_PARAMS constructs without error, has expected n1=2048, n2=512, d=4."""
+        assert REALISTIC_PARAMS.n1 == 2048
+        assert REALISTIC_PARAMS.n2 == 512
+        assert REALISTIC_PARAMS.d == 4
+        assert REALISTIC_PARAMS.security_param == 128
+
+    def test_create_params_toy(self) -> None:
+        """create_params('toy') returns PIRParams matching TOY_PARAMS."""
+        params = create_params("toy")
+        assert isinstance(params, PIRParams)
+        assert params == TOY_PARAMS
+
+    def test_create_params_realistic(self) -> None:
+        """create_params('realistic') returns PIRParams matching REALISTIC_PARAMS."""
+        params = create_params("realistic")
+        assert isinstance(params, PIRParams)
+        assert params == REALISTIC_PARAMS
+
+    def test_create_params_invalid(self) -> None:
+        """create_params('unknown') raises ValueError."""
+        with pytest.raises(ValueError, match="Unknown preset"):
+            create_params("unknown")
+
+
+class TestPublicParams:
+    """Tests for PublicParams validation."""
+
+    def test_public_params_validation_zero_rows(self) -> None:
+        """PublicParams rejects num_rows=0."""
+        with pytest.raises(ValueError, match="num_rows must be positive"):
+            PublicParams(
+                query_comp_key=None,  # type: ignore[arg-type]
+                ring_switch_key=None,  # type: ignore[arg-type]
+                params=TOY_PARAMS,
+                num_rows=0,
+                num_cols=2,
+                ck_base=2,
+                ck_depth=16,
+            )
+
+    def test_public_params_validation_zero_cols(self) -> None:
+        """PublicParams rejects num_cols=0."""
+        with pytest.raises(ValueError, match="num_cols must be positive"):
+            PublicParams(
+                query_comp_key=None,  # type: ignore[arg-type]
+                ring_switch_key=None,  # type: ignore[arg-type]
+                params=TOY_PARAMS,
+                num_rows=2,
+                num_cols=0,
+                ck_base=2,
+                ck_depth=16,
+            )
+
+
+class TestSetupDB:
+    """Tests for setup_db database encoding."""
+
+    def test_setup_db_dimensions(self) -> None:
+        """setup_db with 16 records, I=2, J=2, n1=64, n2=16 returns 2x2 matrix of R_{64,p} elements."""
+        n1, n2, p = 64, 16, 16
+        I, J = 2, 2
+        d = n1 // n2  # 4
+        N = I * J * d  # 16
+
+        # Create N records, each with n2 coefficients
+        database = [[k % p for _ in range(n2)] for k in range(N)]
+
+        result = setup_db(database, I, J, n1, n2, p)
+
+        # Check dimensions
+        assert len(result) == I
+        for row in result:
+            assert len(row) == J
+            for cell in row:
+                assert isinstance(cell, PolynomialRing)
+                assert cell.degree == n1
+                assert cell.modulus == p
+
+    def test_setup_db_record_recovery(self) -> None:
+        """Each encoded cell, when projected back, recovers the original records."""
+        n1, n2, p = 64, 16, 16
+        I, J = 2, 2
+        d = n1 // n2  # 4
+
+        # Create distinct records
+        database: list[list[int]] = []
+        for idx in range(I * J * d):
+            record = [(idx + c) % p for c in range(n2)]
+            database.append(record)
+
+        result = setup_db(database, I, J, n1, n2, p)
+
+        # Verify roundtrip: project each cell back and check records
+        for i in range(I):
+            for j in range(J):
+                cell = result[i][j]
+                projected = project(cell, n2)
+                assert len(projected) == d
+                for k in range(d):
+                    flat_idx = k * I * J + i * J + j
+                    expected = database[flat_idx]
+                    actual = projected[k].coefficients
+                    assert actual == expected, (
+                        f"Mismatch at cell ({i},{j}) slot {k}: "
+                        f"expected {expected}, got {actual}"
+                    )
+
+    def test_setup_db_zero_padding(self) -> None:
+        """When N < I*J*d, excess slots are zero."""
+        n1, n2, p = 64, 16, 16
+        I, J = 2, 2
+        d = n1 // n2  # 4
+        capacity = I * J * d  # 16
+
+        # Only provide 3 records (capacity is 16)
+        database = [[(idx + c) % p for c in range(n2)] for idx in range(3)]
+
+        result = setup_db(database, I, J, n1, n2, p)
+
+        # Count non-zero slots by projecting
+        zero_poly = PolynomialRing.zero(n2, p)
+        non_zero_count = 0
+        zero_count = 0
+
+        for i in range(I):
+            for j in range(J):
+                projected = project(result[i][j], n2)
+                for k in range(d):
+                    flat_idx = k * I * J + i * J + j
+                    if flat_idx < 3:
+                        # Should have actual data
+                        assert projected[k].coefficients == database[flat_idx]
+                        non_zero_count += 1
+                    else:
+                        # Should be zero
+                        assert projected[k] == zero_poly, (
+                            f"Expected zero at flat_idx={flat_idx}, "
+                            f"got {projected[k].coefficients}"
+                        )
+                        zero_count += 1
+
+        assert non_zero_count == 3
+        assert zero_count == capacity - 3
+
+
+class TestProtocolConformance:
+    """Tests for PIR protocol interface importability."""
+
+    def test_protocol_interfaces_exist(self) -> None:
+        """PIRClient, PIRServer, PIRModule, PIRQuery, PIRAnswer importable from pir.protocols."""
+        from pir.protocols import (
+            PIRAnswer,
+            PIRClient,
+            PIRModule,
+            PIRPublicParams,
+            PIRQuery,
+            PIRServer,
+        )
+
+        # Verify they are actual classes (Protocol subclasses)
+        assert isinstance(PIRClient, type)
+        assert isinstance(PIRServer, type)
+        assert isinstance(PIRModule, type)
+        assert isinstance(PIRQuery, type)
+        assert isinstance(PIRAnswer, type)
+        assert isinstance(PIRPublicParams, type)
+
+
+class TestModuleExports:
+    """Tests for pir.via_c module-level exports."""
+
+    def test_via_c_module_exports(self) -> None:
+        """pir.via_c exports Client, Server, create_params."""
+        import pir.via_c as via_c
+
+        # These should be accessible (Client and Server are stubs for now)
+        assert hasattr(via_c, "Client")
+        assert hasattr(via_c, "Server")
+        assert hasattr(via_c, "create_params")
+        assert callable(via_c.create_params)
