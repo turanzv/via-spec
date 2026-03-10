@@ -38,11 +38,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Homomorphic Gates
 
-- [ ] **GATE-01**: CMux gate: homomorphic 1-out-of-2 selection via external product
+- [x] **GATE-01**: CMux gate: homomorphic 1-out-of-2 selection via external product
 - [ ] **GATE-02**: 1-out-of-2^m CMux (Algorithm 1): recursive binary tree selection over m encrypted select bits
-- [ ] **GATE-03**: DMux gate: homomorphic 1-to-2 demultiplexer via external product
+- [x] **GATE-03**: DMux gate: homomorphic 1-to-2 demultiplexer via external product
 - [ ] **GATE-04**: 1-to-2^m DMux (Algorithm 2): recursive binary tree distribution over m encrypted control bits
-- [ ] **GATE-05**: CRot (Controlled Rotation): homomorphic rotation using RGSW-encrypted rotation bits
+- [x] **GATE-05**: CRot (Controlled Rotation): homomorphic rotation using RGSW-encrypted rotation bits
 
 ### LWE-to-RLWE Conversion
 
@@ -50,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **CONV-02**: MLWE embedding (embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding)
 - [ ] **CONV-03**: MLWE-to-MLWE conversion (Conv_d: (md,n)-MLWE -> (m,nd)-MLWE via embedding + key switching)
 - [ ] **CONV-04**: LWE-to-RLWE conversion (iterative MLWE-to-MLWE: rank-n dim-1 -> rank-1 dim-n in 2 log n steps)
-- [ ] **CONV-05**: RLWE-to-RGSW conversion (using gadget product with RLev(S^2))
+- [x] **CONV-05**: RLWE-to-RGSW conversion (using gadget product with RLev(S^2))
 
 ### Query and Response Compression
 
@@ -147,16 +147,16 @@ Deferred to future release. Tracked but not in current roadmap.
 | OPS-01 | Phase 4 | Complete |
 | OPS-02 | Phase 4 | Complete |
 | OPS-03 | Phase 4 | Complete |
-| GATE-01 | Phase 5 | Pending |
+| GATE-01 | Phase 5 | Complete |
 | GATE-02 | Phase 5 | Pending |
-| GATE-03 | Phase 5 | Pending |
+| GATE-03 | Phase 5 | Complete |
 | GATE-04 | Phase 5 | Pending |
-| GATE-05 | Phase 5 | Pending |
+| GATE-05 | Phase 5 | Complete |
 | CONV-01 | Phase 6 | Pending |
 | CONV-02 | Phase 6 | Pending |
 | CONV-03 | Phase 6 | Pending |
 | CONV-04 | Phase 6 | Pending |
-| CONV-05 | Phase 5 | Pending |
+| CONV-05 | Phase 5 | Complete |
 | COMP-01 | Phase 7 | Pending |
 | COMP-02 | Phase 7 | Pending |
 | COMP-03 | Phase 7 | Pending |

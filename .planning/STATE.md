@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 5 context gathered
-last_updated: "2026-03-10T05:46:32.006Z"
-last_activity: 2026-03-10 -- Completed 04-02 ring switching with gen_rsk and ring_switch, Phase 4 complete
+status: in-progress
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-03-10T06:18:23.627Z"
+last_activity: 2026-03-10 -- Completed 05-01 homomorphic gates (cmux, dmux, rotate, rlwe_to_rgsw)
 progress:
   total_phases: 9
   completed_phases: 4
-  total_plans: 9
-  completed_plans: 9
-  percent: 100
+  total_plans: 11
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 4 complete -- ready for Phase 5 (Query Generation)
+**Current focus:** Phase 5 in progress -- homomorphic gates
 
 ## Current Position
 
-Phase: 4 of 9 (Modulus Switching and Ring Switching) -- COMPLETE
-Plan: 2 of 2 in current phase (04-02 complete, phase done)
-Status: Phase 4 complete, ready for Phase 5
-Last activity: 2026-03-10 -- Completed 04-02 ring switching with gen_rsk and ring_switch, Phase 4 complete
+Phase: 5 of 9 (Homomorphic Gates)
+Plan: 1 of 2 in current phase (05-01 complete)
+Status: 05-01 complete, 05-02 remaining
+Last activity: 2026-03-10 -- Completed 05-01 homomorphic gates (cmux, dmux, rotate, rlwe_to_rgsw)
 
-Progress: [██████████] 100%
+Progress: [█████████░] 91%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 5.0min
-- Total execution time: 0.7 hours
+- Total plans completed: 10
+- Average duration: 5.5min
+- Total execution time: 0.9 hours
 
 **By Phase:**
 
@@ -52,10 +52,11 @@ Progress: [██████████] 100%
 | 03 | P02 | 5min | 2 | 4 |
 | 04 | P01 | 4min | 1 | 3 |
 | 04 | P02 | 10min | 2 | 4 |
+| 05 | P01 | 10min | 1 | 3 |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 5min, 4min, 10min
-- Trend: Stable (P02 longer due to algorithm correction)
+- Last 5 plans: 5min, 3min, 5min, 4min, 10min, 10min
+- Trend: Stable
 
 *Updated after each plan completion*
 
@@ -91,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Integer-only nearest-integer rounding for modswitch: (c * q_dst + q_src // 2) // q_src
 - [Phase 04]: Negacyclic projection identity: pi_0(A*S) = sum_j pi_0(X^j*A) * pi_0(X^{-j}*S) where X^{-j} = -X^{n1-j}
 - [Phase 04]: gen_rsk encrypts pi_0(X^{-j}*S1) not pi_j(S1): naive pi_j decomposition invalid in negacyclic rings
+- [Phase 05]: rlwe_to_rgsw accepts per-level RLWE inputs: plan's replicated-sample construction mathematically unsound
+- [Phase 05]: Conversion key uses separate ck_base/ck_depth (base=2,depth=16) for fine gadget decomposition
+- [Phase 05]: Paper formula (B,0)+gadget_product(A,RLev(S^2)) for neg_s_m: mask=B+product.mask, body=product.body
 
 ### Pending Todos
 
@@ -102,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T05:46:31.996Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-homomorphic-gates/05-CONTEXT.md
+Last session: 2026-03-10T06:18:23.625Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
