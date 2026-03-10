@@ -3,8 +3,10 @@
 Implements: VIA Section 2.2, RLWE secret-key encryption scheme.
 
 Provides standalone functions for key generation, encoding/decoding
-with Delta scaling, and RLWE encryption/decryption. All operations
-use integer-only arithmetic (no floating point) except where noted.
+with Delta scaling, RLWE encryption/decryption, RLev/RGSW encryption,
+gadget product, external product, key switching, and noise measurement.
+All operations use integer-only arithmetic (no floating point) except
+where noted (measure_noise returns float, discrete Gaussian uses float).
 
 Functions:
     keygen: Generate a secret key from a specified distribution.
@@ -12,11 +14,25 @@ Functions:
     decode: Recover plaintext in R_{n,p} from noisy encoded message.
     encrypt: Encrypt an encoded message to an RLWE ciphertext.
     decrypt: Decrypt an RLWE ciphertext to plaintext.
+    encrypt_rlev: Encrypt message as RLev (tuple of RLWE at gadget-scaled messages).
+    encrypt_rgsw: Encrypt message as RGSW (pair of RLev: -S*M and M).
+    gadget_product: Compute plaintext x RLev -> RLWE via gadget decomposition.
+    external_product: Compute RGSW x RLWE -> RLWE (homomorphic multiplication).
+    key_switch: Convert RLWE ciphertext from key S to key S'.
+    measure_noise: Measure log2 of max coefficient noise for debugging.
 """
 
 from __future__ import annotations
 
-from pir.primitives.ciphertext import RLWECiphertext, SecretKey
+import math
+
+from pir.primitives.ciphertext import (
+    RGSWCiphertext,
+    RLevCiphertext,
+    RLWECiphertext,
+    SecretKey,
+)
+from pir.primitives.gadget import gadget_decompose, gadget_vector
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.sampling import DeterministicSampler
 
@@ -167,3 +183,204 @@ def decrypt(
     """
     noisy = ciphertext.body - ciphertext.mask * secret_key.poly
     return decode(noisy, q, p)
+
+
+def encrypt_rlev(
+    message: PolynomialRing,
+    secret_key: SecretKey,
+    sampler: DeterministicSampler,
+    n: int,
+    q: int,
+    base: int,
+    depth: int,
+) -> RLevCiphertext:
+    """Encrypt message as RLev: tuple of RLWE at gadget-scaled messages.
+
+    An RLev encryption of M consists of l RLWE ciphertexts, each
+    encrypting M * g[i] where g[i] is the i-th gadget vector entry.
+    The message is NOT Delta-encoded -- the gadget entries serve as
+    the scaling.
+
+    Args:
+        message: Raw message polynomial in R_{n,q} (not encoded).
+        secret_key: Secret key S in R_{n,q}.
+        sampler: Deterministic sampler for mask and error generation.
+        n: Ring degree.
+        q: Ring modulus.
+        base: Gadget base B.
+        depth: Gadget depth l (number of decomposition levels).
+
+    Returns:
+        RLev ciphertext with depth RLWE samples.
+    """
+    gv = gadget_vector(q, base, depth)
+    samples: list[RLWECiphertext] = []
+    for i in range(depth):
+        scaled = message * gv[i]
+        ct = encrypt(scaled, secret_key, sampler, n, q)
+        samples.append(ct)
+    return RLevCiphertext(samples=tuple(samples))
+
+
+def encrypt_rgsw(
+    message: PolynomialRing,
+    secret_key: SecretKey,
+    sampler: DeterministicSampler,
+    n: int,
+    q: int,
+    base: int,
+    depth: int,
+) -> RGSWCiphertext:
+    """Encrypt message as RGSW: pair of RLev(-S*M) and RLev(M).
+
+    The RGSW encryption of M under key S consists of:
+    - neg_s_m: RLev_S(-S*M)
+    - m: RLev_S(M)
+
+    This structure enables the external product (homomorphic
+    multiplication) by decomposing an RLWE ciphertext's mask and
+    body separately.
+
+    Args:
+        message: Raw message polynomial in R_{n,q}.
+        secret_key: Secret key S in R_{n,q}.
+        sampler: Deterministic sampler for mask and error generation.
+        n: Ring degree.
+        q: Ring modulus.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        RGSW ciphertext with neg_s_m and m RLev components.
+    """
+    neg_s_m = -(secret_key.poly * message)
+    rlev_neg_s_m = encrypt_rlev(neg_s_m, secret_key, sampler, n, q, base, depth)
+    rlev_m = encrypt_rlev(message, secret_key, sampler, n, q, base, depth)
+    return RGSWCiphertext(neg_s_m=rlev_neg_s_m, m=rlev_m)
+
+
+def gadget_product(
+    plaintext: PolynomialRing,
+    rlev: RLevCiphertext,
+    base: int,
+    depth: int,
+) -> RLWECiphertext:
+    """Compute plaintext x RLev -> RLWE via gadget decomposition.
+
+    Decomposes the plaintext polynomial into low-norm digits using
+    gadget_decompose, then computes the inner product with the RLev
+    samples. The result is an RLWE ciphertext encrypting
+    plaintext * message (the RLev's encrypted message).
+
+    Args:
+        plaintext: Polynomial to multiply with (in R_{n,q}).
+        rlev: RLev ciphertext encrypting the other factor.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        RLWE ciphertext encrypting plaintext * rlev_message.
+    """
+    digits = gadget_decompose(plaintext, base, depth)
+    n = plaintext.degree
+    q = plaintext.modulus
+    result_mask = PolynomialRing.zero(n, q)
+    result_body = PolynomialRing.zero(n, q)
+    for i in range(depth):
+        result_mask = result_mask + digits[i] * rlev.samples[i].mask
+        result_body = result_body + digits[i] * rlev.samples[i].body
+    return RLWECiphertext(mask=result_mask, body=result_body)
+
+
+def external_product(
+    rgsw: RGSWCiphertext,
+    rlwe: RLWECiphertext,
+    base: int,
+    depth: int,
+) -> RLWECiphertext:
+    """Compute RGSW x RLWE -> RLWE (homomorphic multiplication).
+
+    Decomposes the RLWE ciphertext components (mask A and body B),
+    applies gadget product with the corresponding RGSW RLev components,
+    and sums. The result encrypts the product of the two encrypted
+    messages.
+
+    Args:
+        rgsw: RGSW ciphertext encrypting M1.
+        rlwe: RLWE ciphertext encrypting M2.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        RLWE ciphertext encrypting M1 * M2.
+    """
+    ct1 = gadget_product(rlwe.mask, rgsw.neg_s_m, base, depth)
+    ct2 = gadget_product(rlwe.body, rgsw.m, base, depth)
+    return RLWECiphertext(
+        mask=ct1.mask + ct2.mask,
+        body=ct1.body + ct2.body,
+    )
+
+
+def key_switch(
+    ciphertext: RLWECiphertext,
+    ksk: RLevCiphertext,
+    base: int,
+    depth: int,
+) -> RLWECiphertext:
+    """Switch ciphertext from key S to key S' using ksk = RLev_{S'}(S).
+
+    Applies gadget product to the mask with the key-switching key,
+    then subtracts from (0, body) to produce a ciphertext decryptable
+    under the new key S'.
+
+    The formula: c' = (0, B) - gadget_product(A, ksk)
+    = (-product.mask, B - product.body)
+
+    Args:
+        ciphertext: RLWE ciphertext (A, B) under key S.
+        ksk: Key-switching key: RLev_{S'}(S).
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        RLWE ciphertext under key S' with same plaintext.
+    """
+    n = ciphertext.degree
+    q = ciphertext.modulus
+    product = gadget_product(ciphertext.mask, ksk, base, depth)
+    zero = PolynomialRing.zero(n, q)
+    new_mask = zero - product.mask
+    new_body = ciphertext.body - product.body
+    return RLWECiphertext(mask=new_mask, body=new_body)
+
+
+def measure_noise(
+    ciphertext: RLWECiphertext,
+    secret_key: SecretKey,
+) -> float:
+    """Measure log2 of max coefficient noise in an RLWE ciphertext.
+
+    Computes B - A*S (the noisy encoded message), centers each
+    coefficient to (-q/2, q/2], and returns log2 of the maximum
+    absolute value. This tells how much noise budget remains:
+    if measure_noise(ct, sk) < log2(q / (2*p)), decryption succeeds.
+
+    Returns float('-inf') for a noiseless ciphertext (zero noise).
+
+    Args:
+        ciphertext: RLWE ciphertext to measure.
+        secret_key: Secret key used for encryption.
+
+    Returns:
+        log2 of max absolute centered coefficient of B - A*S.
+    """
+    noisy = ciphertext.body - ciphertext.mask * secret_key.poly
+    q = ciphertext.modulus
+    max_noise = 0
+    for c in noisy.coefficients:
+        centered = c if c <= q // 2 else c - q
+        max_noise = max(max_noise, abs(centered))
+    if max_noise == 0:
+        return float("-inf")
+    return math.log2(max_noise)
