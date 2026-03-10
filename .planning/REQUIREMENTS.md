@@ -23,12 +23,12 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ENC-02**: Reference RLWE implementation with secret key generation (configurable distribution: ternary, discrete Gaussian, uniform bounded)
 - [x] **ENC-03**: Encoding with Delta = ceil(q/p) scaling and decoding with rounding
 - [x] **ENC-04**: Encrypt produces (A, AS + E + M) tuple; Decrypt computes floor((B - AS) / Delta)
-- [ ] **ENC-05**: RLev ciphertext type (tuple of l RLWE ciphertexts at gadget-scaled messages)
-- [ ] **ENC-06**: RGSW ciphertext type (pair of RLev: RLev(-SM) x RLev(M))
+- [x] **ENC-05**: RLev ciphertext type (tuple of l RLWE ciphertexts at gadget-scaled messages)
+- [x] **ENC-06**: RGSW ciphertext type (pair of RLev: RLev(-SM) x RLev(M))
 - [x] **ENC-07**: Approximate gadget decomposition with configurable base B and depth l (signed balanced representation)
-- [ ] **ENC-08**: Gadget product: plaintext x RLev -> RLWE via inner product with decomposition
-- [ ] **ENC-09**: External product: RGSW x RLWE -> RLWE (homomorphic multiplication)
-- [ ] **ENC-10**: RLWE key switching via gadget product with key-switching key (RLev)
+- [x] **ENC-08**: Gadget product: plaintext x RLev -> RLWE via inner product with decomposition
+- [x] **ENC-09**: External product: RGSW x RLWE -> RLWE (homomorphic multiplication)
+- [x] **ENC-10**: RLWE key switching via gadget product with key-switching key (RLev)
 
 ### Modulus and Ring Operations
 
@@ -79,7 +79,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Test Suite
 
 - [x] **TEST-01**: Unit tests for polynomial ring arithmetic (add, multiply, negacyclic reduction, embedding, projection, algebraic properties)
-- [ ] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
+- [x] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
 - [ ] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
 - [ ] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
 - [ ] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
@@ -90,7 +90,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Diagnostics and Documentation
 
-- [ ] **DIAG-01**: Noise observability helper: measure_noise(ciphertext, secret_key) -> float for debugging
+- [x] **DIAG-01**: Noise observability helper: measure_noise(ciphertext, secret_key) -> float for debugging
 - [ ] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
 - [ ] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
 - [ ] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
@@ -138,12 +138,12 @@ Deferred to future release. Tracked but not in current roadmap.
 | ENC-02 | Phase 3 | Complete |
 | ENC-03 | Phase 3 | Complete |
 | ENC-04 | Phase 3 | Complete |
-| ENC-05 | Phase 3 | Pending |
-| ENC-06 | Phase 3 | Pending |
+| ENC-05 | Phase 3 | Complete |
+| ENC-06 | Phase 3 | Complete |
 | ENC-07 | Phase 2 | Complete |
-| ENC-08 | Phase 3 | Pending |
-| ENC-09 | Phase 3 | Pending |
-| ENC-10 | Phase 3 | Pending |
+| ENC-08 | Phase 3 | Complete |
+| ENC-09 | Phase 3 | Complete |
+| ENC-10 | Phase 3 | Complete |
 | OPS-01 | Phase 4 | Pending |
 | OPS-02 | Phase 4 | Pending |
 | OPS-03 | Phase 4 | Pending |
@@ -173,7 +173,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PARAM-02 | Phase 8 | Pending |
 | PARAM-03 | Phase 8 | Pending |
 | TEST-01 | Phase 1 | Complete |
-| TEST-02 | Phase 3 | Pending |
+| TEST-02 | Phase 3 | Complete |
 | TEST-03 | Phase 5 | Pending |
 | TEST-04 | Phase 6 | Pending |
 | TEST-05 | Phase 7 | Pending |
@@ -181,7 +181,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-07 | Phase 8 | Pending |
 | TEST-08 | Phase 9 | Pending |
 | TEST-09 | Phase 9 | Pending |
-| DIAG-01 | Phase 3 | Pending |
+| DIAG-01 | Phase 3 | Complete |
 | DIAG-02 | Phase 9 | Pending |
 | DIAG-03 | Phase 9 | Pending |
 | DIAG-04 | Phase 8 | Pending |

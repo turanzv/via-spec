@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-03-10T00:15:00.000Z"
-last_activity: 2026-03-10 -- Completed 03-01 RLWE ciphertext types, encode/decode, encrypt/decrypt
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-03-10T00:24:52.000Z"
+last_activity: 2026-03-10 -- Completed 03-02 RLev/RGSW, gadget product, external product, key switch, noise
 progress:
   total_phases: 9
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 6
-  percent: 86
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 3 in progress: RLWE Encryption and Ciphertext Operations
+**Current focus:** Phase 3 complete. Next: Phase 4 Modulus and Ring Switching
 
 ## Current Position
 
-Phase: 3 of 9 (RLWE Encryption and Ciphertext Operations) -- IN PROGRESS
-Plan: 1 of 2 in current phase
-Status: Plan 1 complete, Plan 2 pending
-Last activity: 2026-03-10 -- Completed 03-01 RLWE ciphertext types, encode/decode, encrypt/decrypt
+Phase: 3 of 9 (RLWE Encryption and Ciphertext Operations) -- COMPLETE
+Plan: 2 of 2 in current phase (all plans complete)
+Status: Phase 3 complete, ready for Phase 4
+Last activity: 2026-03-10 -- Completed 03-02 RLev/RGSW, gadget product, external product, key switch, noise
 
-Progress: [████████░░] 86%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 4.3min
-- Total execution time: 0.4 hours
+- Total plans completed: 7
+- Average duration: 4.4min
+- Total execution time: 0.5 hours
 
 **By Phase:**
 
@@ -49,9 +49,10 @@ Progress: [████████░░] 86%
 | 02 | P01 | 7min | 3 | 3 |
 | 02 | P02 | 5min | 3 | 4 |
 | 03 | P01 | 3min | 2 | 4 |
+| 03 | P02 | 5min | 2 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 7min, 5min, 3min
+- Last 5 plans: 7min, 5min, 3min, 5min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Box-Muller transform for discrete Gaussian: deterministic float-based sampling rounded to integers
 - [Phase 03]: Ternary error distribution for encrypt: simplest, sufficient for correctness
 - [Phase 03]: Integer-only encode/decode: Delta=-(-q//p), decode via centered (p*c+q//2)//q rounding
+- [Phase 03]: Key switch needs base=8/depth=6 for p=16 noise budget (base=4/depth=3 insufficient with ternary keys)
+- [Phase 03]: measure_noise returns raw B-A*S log2 (includes Delta*M), standard FHE debugging convention
+- [Phase 03]: Gadget product tests use p=2 for larger noise tolerance; key switch tests use p=16 with higher gadget depth
 
 ### Pending Todos
 
@@ -92,6 +96,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T00:15:00.000Z
-Stopped at: Completed 03-01-PLAN.md
-Resume file: .planning/phases/03-rlwe-encryption-and-ciphertext-operations/03-01-SUMMARY.md
+Last session: 2026-03-10T00:24:52.000Z
+Stopped at: Completed 03-02-PLAN.md
+Resume file: .planning/phases/03-rlwe-encryption-and-ciphertext-operations/03-02-SUMMARY.md
