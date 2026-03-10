@@ -10,6 +10,7 @@ reproducibility.
 """
 
 import hashlib
+import math
 import struct
 
 
@@ -148,3 +149,36 @@ class DeterministicSampler:
             List of n integers, each in [-bound, bound].
         """
         return [self.randbelow(2 * bound + 1) - bound for _ in range(n)]
+
+    def discrete_gaussian_poly(self, n: int, sigma: float) -> list[int]:
+        """Sample n values from discrete Gaussian with std dev sigma.
+
+        Uses Box-Muller transform with deterministic bytes from
+        SHAKE-256 via randbelow. For each sample, generates two
+        uniform values u1, u2 and applies:
+            z = sqrt(-2 * log(u1)) * cos(2 * pi * u2)
+            result = round(z * sigma)
+
+        This is the ONE place where floating point is acceptable --
+        the transcendental functions (log, sqrt, cos) are inherent
+        to the sampling algorithm. Values are immediately rounded
+        to integers.
+
+        Args:
+            n: Number of values to sample.
+            sigma: Standard deviation parameter.
+
+        Returns:
+            List of n integers sampled from discrete Gaussian.
+        """
+        result: list[int] = []
+        for _ in range(n):
+            # Generate u1 in (0, 1) -- avoid 0 for log safety
+            u1 = (self.randbelow(2**32) + 1) / (2**32 + 1)
+            # Generate u2 in [0, 1)
+            u2 = self.randbelow(2**32) / 2**32
+            z = math.sqrt(-2.0 * math.log(u1)) * math.cos(
+                2.0 * math.pi * u2
+            )
+            result.append(round(z * sigma))
+        return result
