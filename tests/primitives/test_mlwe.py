@@ -142,9 +142,9 @@ class TestLWEToRLWEKeyType:
         return RLevCiphertext(samples=(ct,))
 
     def test_construction_target_degree_8(self) -> None:
-        """LWEToRLWEKey with target_degree=8 needs 2*log2(8)=6 step_keys."""
+        """LWEToRLWEKey with target_degree=8 needs 2*(8-1)=14 step_keys."""
         n, q = 8, 65537
-        step_keys = tuple(self._make_rlev(n, q) for _ in range(6))
+        step_keys = tuple(self._make_rlev(n, q) for _ in range(14))
         key = LWEToRLWEKey(step_keys=step_keys, target_degree=8)
         assert key.step_keys == step_keys
         assert key.target_degree == 8
@@ -152,22 +152,22 @@ class TestLWEToRLWEKeyType:
     def test_wrong_step_keys_count_raises(self) -> None:
         """Wrong number of step_keys raises ValueError."""
         n, q = 8, 65537
-        # target_degree=8 needs 6 step_keys, providing 4 should fail
-        step_keys = tuple(self._make_rlev(n, q) for _ in range(4))
+        # target_degree=8 needs 14 step_keys, providing 6 should fail
+        step_keys = tuple(self._make_rlev(n, q) for _ in range(6))
         with pytest.raises(ValueError):
             LWEToRLWEKey(step_keys=step_keys, target_degree=8)
 
-    def test_target_degree_4_needs_4_keys(self) -> None:
-        """LWEToRLWEKey with target_degree=4 needs 2*log2(4)=4 step_keys."""
+    def test_target_degree_4_needs_6_keys(self) -> None:
+        """LWEToRLWEKey with target_degree=4 needs 2*(4-1)=6 step_keys."""
         n, q = 4, 65537
-        step_keys = tuple(self._make_rlev(n, q) for _ in range(4))
+        step_keys = tuple(self._make_rlev(n, q) for _ in range(6))
         key = LWEToRLWEKey(step_keys=step_keys, target_degree=4)
-        assert len(key.step_keys) == 4
+        assert len(key.step_keys) == 6
 
     def test_frozen_immutability(self) -> None:
         """LWEToRLWEKey is frozen -- cannot set attributes."""
         n, q = 8, 65537
-        step_keys = tuple(self._make_rlev(n, q) for _ in range(6))
+        step_keys = tuple(self._make_rlev(n, q) for _ in range(14))
         key = LWEToRLWEKey(step_keys=step_keys, target_degree=8)
         with pytest.raises(dataclasses.FrozenInstanceError):
             key.target_degree = 4  # type: ignore[misc]
@@ -403,14 +403,15 @@ class TestConvD:
         assert ct_lwe.rank == 8
         assert ct_lwe.degree == 1
 
-        # Generate key for one Conv_2 step (step 0)
+        # Generate all conversion keys
         lwe_key = gen_lwe_to_rlwe_key(
             sk_rlwe, sk_rlwe, DeterministicSampler(b"conv-d-shape-keygen"),
             n, q, base, depth,
         )
 
-        # Apply one Conv_2 step using the first 2 step keys
-        step_keys = (lwe_key.step_keys[0], lwe_key.step_keys[1])
+        # Apply one Conv_2 step using the first 8 step keys
+        # (step 0: rank 8 -> rank 4, needs 8 keys = current rank)
+        step_keys = lwe_key.step_keys[:8]
         result = conv_d(ct_lwe, step_keys, base, depth)
 
         # Result should be (4, 2)-MLWE: rank halved, degree doubled
@@ -432,14 +433,14 @@ class TestConvD:
             message, sk_rlwe, DeterministicSampler(b"conv-d-decrypt-enc"), q, p
         )
 
-        # Generate conversion keys
+        # Generate all conversion keys
         lwe_key = gen_lwe_to_rlwe_key(
             sk_rlwe, sk_rlwe, DeterministicSampler(b"conv-d-decrypt-keygen"),
             n, q, base, depth,
         )
 
-        # Apply one Conv_2 step
-        step_keys = (lwe_key.step_keys[0], lwe_key.step_keys[1])
+        # Apply one Conv_2 step (step 0: needs 8 keys = current rank)
+        step_keys = lwe_key.step_keys[:8]
         result = conv_d(ct_lwe, step_keys, base, depth)
 
         # Decrypt the (4,2)-MLWE result manually:
@@ -474,7 +475,7 @@ class TestGenLWEToRLWEKey:
     DEPTH = 6
 
     def test_key_count_n8(self) -> None:
-        """gen_lwe_to_rlwe_key produces 2*log2(8) = 6 step keys for n=8."""
+        """gen_lwe_to_rlwe_key produces 2*(8-1) = 14 step keys for n=8."""
         n, q = self.N, self.Q
         base, depth = self.BASE, self.DEPTH
 
@@ -484,12 +485,12 @@ class TestGenLWEToRLWEKey:
             n, q, base, depth,
         )
 
-        assert len(key.step_keys) == 2 * int(math.log2(n))
-        assert len(key.step_keys) == 6
+        assert len(key.step_keys) == 2 * (n - 1)
+        assert len(key.step_keys) == 14
         assert key.target_degree == n
 
     def test_key_count_n4(self) -> None:
-        """gen_lwe_to_rlwe_key produces 2*log2(4) = 4 step keys for n=4."""
+        """gen_lwe_to_rlwe_key produces 2*(4-1) = 6 step keys for n=4."""
         n, q = 4, self.Q
         base, depth = self.BASE, self.DEPTH
 
@@ -499,7 +500,7 @@ class TestGenLWEToRLWEKey:
             n, q, base, depth,
         )
 
-        assert len(key.step_keys) == 4
+        assert len(key.step_keys) == 6
         assert key.target_degree == 4
 
     def test_determinism(self) -> None:

@@ -242,28 +242,30 @@ class MLWECiphertext:
 class LWEToRLWEKey:
     """Key material for LWE-to-RLWE conversion cascade.
 
-    Contains 2*log2(target_degree) RLev key-switching keys used
+    Contains 2*(target_degree - 1) RLev key-switching keys used
     by the conv_d cascade that converts an (n,1)-MLWE (LWE) ciphertext
     into a (1,n)-MLWE (RLWE) ciphertext through iterative rank-halving
-    and dimension-doubling steps.
+    and dimension-doubling steps. Uses the per-component key-switching
+    approach where each MLWE mask is key-switched individually, requiring
+    sum_{k=0}^{log_n-1} n/2^k = 2*(n-1) keys total.
 
     Args:
         step_keys: Tuple of RLev ciphertexts for each conversion step.
         target_degree: The target RLWE ring degree n.
 
     Raises:
-        ValueError: If len(step_keys) != 2 * log2(target_degree).
+        ValueError: If len(step_keys) != 2 * (target_degree - 1).
     """
 
     step_keys: tuple[RLevCiphertext, ...]
     target_degree: int
 
     def __post_init__(self) -> None:
-        """Validate step_keys count matches 2*log2(target_degree)."""
-        expected = 2 * int(math.log2(self.target_degree))
+        """Validate step_keys count matches 2*(target_degree - 1)."""
+        expected = 2 * (self.target_degree - 1)
         if len(self.step_keys) != expected:
             raise ValueError(
                 f"Expected {expected} step_keys "
-                f"(2 * log2({self.target_degree})), "
+                f"(2 * ({self.target_degree} - 1)), "
                 f"got {len(self.step_keys)}"
             )
