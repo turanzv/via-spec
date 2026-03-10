@@ -97,11 +97,11 @@ Plans:
   3. DMux gate routes correctly: given RGSW-encrypted bit b and one RLWE ciphertext c, output is (c*(1-b), c*b)
   4. 1-to-2^m DMux (Algorithm 2) distributes an input across 2^m positions using m encrypted control bits, with the input appearing at the position indexed by the control bits
   5. CRot (Controlled Rotation) homomorphically rotates a ciphertext by a number of positions determined by RGSW-encrypted rotation bits
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md — All gate functions (cmux, dmux, cmux_tree, dmux_tree, crot, rotate, rlwe_to_rgsw) with base gate tests
+- [ ] 05-02-PLAN.md — Tree variant and CRot tests, re-exports, module documentation
 
 ### Phase 6: LWE-to-RLWE Conversion
 **Goal**: LWE ciphertexts can be converted to RLWE ciphertexts through an iterative MLWE-to-MLWE cascade, enabling query decompression on the server
@@ -176,7 +176,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 2. Gadget Decomposition and Ring Geometry | 2/2 | Complete | 2026-03-09 |
 | 3. RLWE Encryption and Ciphertext Operations | 0/2 | Not started | - |
 | 4. Modulus Switching and Ring Switching | 1/2 | In Progress|  |
-| 5. Homomorphic Gates | 0/0 | Not started | - |
+| 5. Homomorphic Gates | 0/2 | Not started | - |
 | 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
 | 7. Query and Response Compression | 0/0 | Not started | - |
 | 8. VIA-C Protocol Integration | 0/0 | Not started | - |
