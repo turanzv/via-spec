@@ -1,9 +1,11 @@
 """VIA-C PIR implementation.
 
 Provides the VIA-C PIR protocol: Client, Server, and parameter utilities.
-Client and Server are implemented in Phase 8, Plan 02.
+
+SEC: VIA-C Figure 8, full protocol implementation.
 """
 
+from pir.via_c.client import Client
 from pir.via_c.params import (
     CompressedAnswer,
     CompressedQuery,
@@ -21,11 +23,7 @@ from pir.via_c.params import (
     create_params,
     setup_db,
 )
-
-# Client and Server stubs -- implemented in Phase 8, Plan 02
-# These are needed for PIRModule conformance
-Client = None  # type: ignore[assignment]
-Server = None  # type: ignore[assignment]
+from pir.via_c.server import Server
 
 __all__ = [
     "Client",
