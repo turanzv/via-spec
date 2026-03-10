@@ -17,7 +17,7 @@ from pir.primitives.ciphertext import (
     SecretKey,
 )
 from pir.primitives.ring import PolynomialRing
-from pir.primitives.rlwe import decode, encode, keygen
+from pir.primitives.rlwe import decode, decrypt, encode, encrypt, keygen
 from pir.primitives.sampling import DeterministicSampler
 
 
@@ -302,3 +302,126 @@ class TestEncodeDecode:
         decoded = decode(encoded, q, p)
         assert decoded.degree == n
         assert decoded.modulus == p
+
+
+# ---------------------------------------------------------------------------
+# TestEncryptDecrypt
+# ---------------------------------------------------------------------------
+
+
+class TestEncryptDecrypt:
+    """Tests for RLWE encrypt and decrypt roundtrip."""
+
+    # Test parameters with sufficient noise budget:
+    # n=64, q=65537, p=16 -> Delta=4097, tolerance ~2048
+    # Ternary key + ternary error: max noise ~ n + 1 = 65 << 2048
+
+    def test_roundtrip_ternary_key(self) -> None:
+        """Encrypt then decrypt with ternary key recovers plaintext."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-ternary-key")
+        enc_sampler = DeterministicSampler(b"enc-ternary-enc")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg_coeffs = [i % p for i in range(n)]
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        decrypted = decrypt(ct, sk, q, p)
+        assert decrypted == msg
+
+    def test_roundtrip_gaussian_key(self) -> None:
+        """Encrypt then decrypt with Gaussian key recovers plaintext."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-gauss-key")
+        enc_sampler = DeterministicSampler(b"enc-gauss-enc")
+        sk = keygen(key_sampler, n, q, "gaussian", sigma=3.2)
+        msg_coeffs = [i % p for i in range(n)]
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        decrypted = decrypt(ct, sk, q, p)
+        assert decrypted == msg
+
+    def test_roundtrip_bounded_uniform_key(self) -> None:
+        """Encrypt then decrypt with bounded uniform key recovers plaintext."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-bounded-key")
+        enc_sampler = DeterministicSampler(b"enc-bounded-enc")
+        sk = keygen(key_sampler, n, q, "uniform_bounded", bound=1)
+        msg_coeffs = [i % p for i in range(n)]
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        decrypted = decrypt(ct, sk, q, p)
+        assert decrypted == msg
+
+    def test_roundtrip_zero_message(self) -> None:
+        """Encrypt zero polynomial, decrypt recovers zero."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-zero-key")
+        enc_sampler = DeterministicSampler(b"enc-zero-enc")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg = PolynomialRing.zero(n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        decrypted = decrypt(ct, sk, q, p)
+        assert decrypted == msg
+
+    def test_roundtrip_multiple_messages(self) -> None:
+        """Encrypt 5 different messages, all decrypt correctly."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-multi-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg_sampler = DeterministicSampler(b"enc-multi-msg")
+        for i in range(5):
+            enc_sampler = DeterministicSampler(f"enc-multi-{i}".encode())
+            coeffs = [msg_sampler.randbelow(p) for _ in range(n)]
+            msg = PolynomialRing.from_coefficients(coeffs, n, p)
+            encoded = encode(msg, q, p)
+            ct = encrypt(encoded, sk, enc_sampler, n, q)
+            decrypted = decrypt(ct, sk, q, p)
+            assert decrypted == msg, f"Failed on message {i}"
+
+    def test_wrong_key_fails(self) -> None:
+        """Decrypt with different key produces different plaintext."""
+        n, q, p = 64, 65537, 16
+        key_sampler1 = DeterministicSampler(b"enc-wrong-key1")
+        key_sampler2 = DeterministicSampler(b"enc-wrong-key2")
+        enc_sampler = DeterministicSampler(b"enc-wrong-enc")
+        sk1 = keygen(key_sampler1, n, q, "ternary")
+        sk2 = keygen(key_sampler2, n, q, "ternary")
+        # Non-zero message to ensure wrong key produces different result
+        msg_coeffs = [1] * n
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk1, enc_sampler, n, q)
+        decrypted_wrong = decrypt(ct, sk2, q, p)
+        assert decrypted_wrong != msg
+
+    def test_different_seeds_different_ciphertexts(self) -> None:
+        """Same message with different samplers produces different ciphertexts."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-diff-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg_coeffs = [1] * n
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        enc_sampler1 = DeterministicSampler(b"enc-diff-seed1")
+        enc_sampler2 = DeterministicSampler(b"enc-diff-seed2")
+        ct1 = encrypt(encoded, sk, enc_sampler1, n, q)
+        ct2 = encrypt(encoded, sk, enc_sampler2, n, q)
+        # Different random masks means different ciphertexts
+        assert ct1.mask != ct2.mask or ct1.body != ct2.body
+
+    def test_ciphertext_has_correct_type(self) -> None:
+        """encrypt returns an RLWECiphertext instance."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"enc-type-key")
+        enc_sampler = DeterministicSampler(b"enc-type-enc")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg = PolynomialRing.zero(n, p)
+        encoded = encode(msg, q, p)
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        assert isinstance(ct, RLWECiphertext)
+        assert ct.degree == n
+        assert ct.modulus == q
