@@ -11,8 +11,10 @@ operations for mapping polynomials between rings of different dimensions,
 immutable ciphertext types (RLWE, RLev, RGSW, ModSwitchedCiphertext,
 RingSwitchKey), RLWE encryption operations including homomorphic
 multiplication via external product, modulus switching for rescaling
-ciphertexts between moduli, and ring switching for converting ciphertexts
-between polynomial rings of different dimensions.
+ciphertexts between moduli, ring switching for converting ciphertexts
+between polynomial rings of different dimensions, and homomorphic gate
+primitives (CMux, DMux, CRot, RLWE-to-RGSW) for encrypted selection
+and routing.
 
 ## Modules
 
@@ -336,6 +338,50 @@ ct_switched = ring_switch(ct, rsk, base, depth)
 # Decrypt in R_{n2}: result is pi_0(original message)
 decrypted = decrypt(ct_switched, sk2, q, p)
 assert decrypted == project_at(msg, 0, n2)
+```
+
+### gates.py - Homomorphic Gates
+
+**Purpose:** Homomorphic multiplexer (CMux), demultiplexer (DMux), their
+recursive binary tree variants (1-out-of-2^m CMux, 1-to-2^m DMux),
+controlled rotation (CRot), deterministic rotation helper, and RLWE-to-RGSW
+conversion. Implements VIA Section 3 pages 7-8 and Section 4.2 page 12.
+All gates are thin wrappers around external_product and gadget_product.
+
+**Public API:**
+- `cmux(select_bit, ct0, ct1, base, depth)` -- Homomorphic 1-out-of-2 multiplexer: selects ct0 or ct1 based on encrypted bit
+- `dmux(control_bit, ct, base, depth)` -- Homomorphic 1-to-2 demultiplexer: routes ct to one of two output positions
+- `cmux_tree(select_bits, inputs, base, depth)` -- Recursive 1-out-of-2^m selection via binary CMux tree (Algorithm 1)
+- `dmux_tree(control_bits, input_ct, base, depth)` -- Recursive 1-to-2^m distribution via binary DMux tree (Algorithm 2)
+- `crot(rotation_bits, ct, base, depth)` -- Controlled rotation: rotates by sum(bit_i * 2^i) positions using CMux chain
+- `rotate(ct, k)` -- Deterministic ciphertext rotation by k positions (multiply by X^k with negacyclic wrapping)
+- `rlwe_to_rgsw(ct_levels, conversion_key, m_rlev, ck_base, ck_depth)` -- Convert per-level RLWE ciphertexts to RGSW using RLev(S^2) conversion key
+
+**Usage example:**
+```python
+from pir.primitives.rlwe import keygen, encode, encrypt, decrypt, encrypt_rgsw
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.sampling import DeterministicSampler
+from pir.primitives.gates import cmux
+
+n, q, p = 64, 65537, 2
+base, depth = 4, 3
+
+sk = keygen(DeterministicSampler(b"key"), n, q, "ternary")
+
+# Encrypt select bit (0 or 1) as RGSW
+bit = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
+rgsw_bit = encrypt_rgsw(bit, sk, DeterministicSampler(b"rgsw"), n, q, base, depth)
+
+# Encrypt two candidate messages as RLWE
+msg0 = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, p)
+msg1 = PolynomialRing.from_coefficients([0, 1] + [0] * (n - 2), n, p)
+ct0 = encrypt(encode(msg0, q, p), sk, DeterministicSampler(b"ct0"), n, q)
+ct1 = encrypt(encode(msg1, q, p), sk, DeterministicSampler(b"ct1"), n, q)
+
+# CMux selects ct1 (since bit=1)
+result = cmux(rgsw_bit, ct0, ct1, base, depth)
+assert decrypt(result, sk, q, p) == msg1
 ```
 
 ## Protocol Interface
