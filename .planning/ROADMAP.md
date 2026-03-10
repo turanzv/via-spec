@@ -81,11 +81,11 @@ Plans:
   1. Modulus switching rescales a ciphertext from q_src to q_dst using integer rounding (no floating point), and the result decrypts correctly under the same key with the new modulus
   2. Asymmetric modulus switching (mask and body scale to different target moduli) works correctly, matching VIA-C's specific requirement for the Answer pipeline
   3. Ring switching converts an RLWE ciphertext over R_{n1} to an RLWE ciphertext over R_{n2} using a ring-switching key (GenRsk-generated RLev encryptions), and the result decrypts to the projected message
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md — New ciphertext types (ModSwitchedCiphertext, RingSwitchKey), modulus switching (symmetric + asymmetric)
+- [ ] 04-02-PLAN.md — Ring-switching key generation (GenRsk), ring switching, re-exports, module documentation
 
 ### Phase 5: Homomorphic Gates
 **Goal**: Homomorphic multiplexer and demultiplexer gates work correctly, enabling encrypted selection and distribution over binary trees of encrypted control bits
@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 1. Ring Foundation | 3/3 | Complete | 2026-03-09 |
 | 2. Gadget Decomposition and Ring Geometry | 2/2 | Complete | 2026-03-09 |
 | 3. RLWE Encryption and Ciphertext Operations | 0/2 | Not started | - |
-| 4. Modulus Switching and Ring Switching | 0/0 | Not started | - |
+| 4. Modulus Switching and Ring Switching | 0/2 | Not started | - |
 | 5. Homomorphic Gates | 0/0 | Not started | - |
 | 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
 | 7. Query and Response Compression | 0/0 | Not started | - |
