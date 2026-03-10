@@ -4,15 +4,19 @@ Re-exports core primitives for convenience.
 """
 
 from pir.primitives.ciphertext import (
+    ModSwitchedCiphertext,
     RGSWCiphertext,
+    RingSwitchKey,
     RLevCiphertext,
     RLWECiphertext,
     SecretKey,
 )
 from pir.primitives.gadget import gadget_decompose, gadget_vector, reconstruct
+from pir.primitives.modswitch import mod_switch
 from pir.primitives.params import PIRParams
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.ring_ops import embed, embed_at, project, project_at
+from pir.primitives.ring_switch import gen_rsk, ring_switch
 from pir.primitives.rlwe import (
     decode,
     decrypt,
@@ -36,6 +40,8 @@ __all__ = [
     "RLWECiphertext",
     "RLevCiphertext",
     "RGSWCiphertext",
+    "ModSwitchedCiphertext",
+    "RingSwitchKey",
     "gadget_decompose",
     "gadget_vector",
     "reconstruct",
@@ -54,4 +60,7 @@ __all__ = [
     "external_product",
     "key_switch",
     "measure_noise",
+    "mod_switch",
+    "gen_rsk",
+    "ring_switch",
 ]

@@ -8,8 +8,11 @@ immutable protocol parameters, a deterministic SHAKE-256 sampler for
 cross-language reproducible random generation, approximate gadget
 decomposition for homomorphic multiplication, ring embedding/projection
 operations for mapping polynomials between rings of different dimensions,
-immutable ciphertext types (RLWE, RLev, RGSW), and RLWE encryption
-operations including homomorphic multiplication via external product.
+immutable ciphertext types (RLWE, RLev, RGSW, ModSwitchedCiphertext,
+RingSwitchKey), RLWE encryption operations including homomorphic
+multiplication via external product, modulus switching for rescaling
+ciphertexts between moduli, and ring switching for converting ciphertexts
+between polynomial rings of different dimensions.
 
 ## Modules
 
@@ -182,16 +185,21 @@ are frozen dataclasses (`@dataclass(frozen=True)`) to prevent accidental
 mutation during homomorphic operations. Validation in `__post_init__` ensures
 ring parameter consistency.
 
-**Key classes:** `SecretKey`, `RLWECiphertext`, `RLevCiphertext`, `RGSWCiphertext`
+**Key classes:** `SecretKey`, `RLWECiphertext`, `RLevCiphertext`, `RGSWCiphertext`,
+`ModSwitchedCiphertext`, `RingSwitchKey`
 
 **Public API:**
 - `SecretKey(poly)` -- Wraps a PolynomialRing for type safety
 - `RLWECiphertext(mask, body)` -- RLWE ciphertext (A, B=A*S+E+Delta*M) with degree/modulus properties
 - `RLevCiphertext(samples)` -- Tuple of RLWE ciphertexts at gadget-scaled messages, with depth property
 - `RGSWCiphertext(neg_s_m, m)` -- Pair of RLev encrypting -S*M and M
+- `ModSwitchedCiphertext(mask, body)` -- Ciphertext with mask and body at potentially different moduli (validates degree equality only)
+- `RingSwitchKey(samples, source_degree, target_degree)` -- Tuple of RLev ciphertexts for ring dimension reduction (validates len(samples) == source_degree // target_degree)
 
 **Validation:**
 - `RLWECiphertext` validates that mask and body share the same degree and modulus
+- `ModSwitchedCiphertext` validates degree equality only (moduli may differ)
+- `RingSwitchKey` validates sample count matches dimension ratio d = source_degree // target_degree
 - All types are frozen (immutable) -- assignment raises `FrozenInstanceError`
 - `RLevCiphertext.samples` uses tuple (not list) for deep immutability
 
@@ -256,6 +264,78 @@ assert decrypt(result, sk, q, p) == msg
 
 # Noise measurement for debugging
 print(f"Noise: {measure_noise(ct, sk):.1f} bits")  # Small for fresh ciphertext
+```
+
+### modswitch.py - Modulus Switching
+
+**Purpose:** Rescale RLWE ciphertexts between moduli with nearest-integer
+rounding. Supports both symmetric switching (both components to same modulus,
+returns RLWECiphertext) and asymmetric switching (mask and body to different
+moduli, returns ModSwitchedCiphertext). All arithmetic is integer-only --
+no floating point. Corrects the precision bugs in the VIA C++ reference
+implementation with 75-bit moduli.
+
+**Public API:**
+- `mod_switch(ct, q_dst, q_dst_body=None)` -- Rescale ciphertext from q_src to q_dst (symmetric) or q_dst/q_dst_body (asymmetric)
+
+**Usage example:**
+```python
+from pir.primitives.modswitch import mod_switch
+from pir.primitives.rlwe import keygen, encode, encrypt, decrypt
+from pir.primitives.ciphertext import SecretKey
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.sampling import DeterministicSampler
+
+# Symmetric modulus switch
+n, q_src, q_dst, p = 64, 65537, 4096, 16
+sk = keygen(DeterministicSampler(b"key"), n, q_src, "ternary")
+msg = PolynomialRing.from_coefficients([1, 2, 3] + [0] * 61, n, p)
+ct = encrypt(encode(msg, q_src, p), sk, DeterministicSampler(b"enc"), n, q_src)
+
+ct_switched = mod_switch(ct, q_dst)  # Returns RLWECiphertext at q_dst
+
+# Asymmetric modulus switch (for response compression)
+ct_asym = mod_switch(ct, q_dst, q_dst_body=2048)  # Returns ModSwitchedCiphertext
+```
+
+### ring_switch.py - Ring Switching
+
+**Purpose:** Convert RLWE ciphertexts between polynomial rings of different
+dimensions via homomorphic projection. Uses the negacyclic ring identity
+pi_0(A*S) = sum_j pi_0(X^j*A) * pi_0(X^{-j}*S) to decompose the ciphertext
+mask and recombine via gadget products with ring-switching key samples.
+The decrypted result is pi_0(original_message) in the smaller ring.
+
+**Public API:**
+- `gen_rsk(sk_source, sk_target, sampler, n2, q, base, depth)` -- Generate ring-switching key (d RLev samples)
+- `ring_switch(ct, rsk, base, depth)` -- Convert ciphertext from R_{n1,q} to R_{n2,q}
+
+**Usage example:**
+```python
+from pir.primitives.ring_switch import gen_rsk, ring_switch
+from pir.primitives.ring_ops import project_at
+from pir.primitives.rlwe import keygen, encode, encrypt, decrypt
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.sampling import DeterministicSampler
+
+n1, n2, q, p = 64, 16, 65537, 16
+base, depth = 8, 6
+
+# Generate keys in different rings
+sk1 = keygen(DeterministicSampler(b"key1"), n1, q, "ternary")
+sk2 = keygen(DeterministicSampler(b"key2"), n2, q, "ternary")
+
+# Generate ring-switching key
+rsk = gen_rsk(sk1, sk2, DeterministicSampler(b"rsk"), n2, q, base, depth)
+
+# Encrypt in R_{n1}, ring switch to R_{n2}
+msg = PolynomialRing.from_coefficients([i % p for i in range(n1)], n1, p)
+ct = encrypt(encode(msg, q, p), sk1, DeterministicSampler(b"enc"), n1, q)
+ct_switched = ring_switch(ct, rsk, base, depth)
+
+# Decrypt in R_{n2}: result is pi_0(original message)
+decrypted = decrypt(ct_switched, sk2, q, p)
+assert decrypted == project_at(msg, 0, n2)
 ```
 
 ## Protocol Interface
