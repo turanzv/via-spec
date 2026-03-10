@@ -17,6 +17,15 @@ from pir.primitives.params import PIRParams
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.ring_ops import embed, embed_at, project, project_at
 from pir.primitives.ring_switch import gen_rsk, ring_switch
+from pir.primitives.gates import (
+    cmux,
+    cmux_tree,
+    crot,
+    dmux,
+    dmux_tree,
+    rlwe_to_rgsw,
+    rotate,
+)
 from pir.primitives.rlwe import (
     decode,
     decrypt,
@@ -63,4 +72,11 @@ __all__ = [
     "mod_switch",
     "gen_rsk",
     "ring_switch",
+    "cmux",
+    "cmux_tree",
+    "crot",
+    "dmux",
+    "dmux_tree",
+    "rlwe_to_rgsw",
+    "rotate",
 ]
