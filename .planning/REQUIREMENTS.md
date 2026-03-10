@@ -48,8 +48,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **CONV-01**: MLWE ciphertext type ((m,n)-MLWE: key in R_{n,q}^m, ciphertext in R_{n,q}^{m+1})
 - [x] **CONV-02**: MLWE embedding (embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding)
-- [ ] **CONV-03**: MLWE-to-MLWE conversion (Conv_d: (md,n)-MLWE -> (m,nd)-MLWE via embedding + key switching)
-- [ ] **CONV-04**: LWE-to-RLWE conversion (iterative MLWE-to-MLWE: rank-n dim-1 -> rank-1 dim-n in 2 log n steps)
+- [x] **CONV-03**: MLWE-to-MLWE conversion (Conv_d: (md,n)-MLWE -> (m,nd)-MLWE via embedding + key switching)
+- [x] **CONV-04**: LWE-to-RLWE conversion (iterative MLWE-to-MLWE: rank-n dim-1 -> rank-1 dim-n in 2 log n steps)
 - [x] **CONV-05**: RLWE-to-RGSW conversion (using gadget product with RLev(S^2))
 
 ### Query and Response Compression
@@ -81,7 +81,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TEST-01**: Unit tests for polynomial ring arithmetic (add, multiply, negacyclic reduction, embedding, projection, algebraic properties)
 - [x] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
 - [x] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
-- [ ] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
+- [x] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
 - [ ] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
 - [ ] **TEST-06**: Unit tests for response compression (RespComp -> RespCompRecover recovers plaintext)
 - [ ] **TEST-07**: End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover returns correct record)
@@ -154,8 +154,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | GATE-05 | Phase 5 | Complete |
 | CONV-01 | Phase 6 | Complete |
 | CONV-02 | Phase 6 | Complete |
-| CONV-03 | Phase 6 | Pending |
-| CONV-04 | Phase 6 | Pending |
+| CONV-03 | Phase 6 | Complete |
+| CONV-04 | Phase 6 | Complete |
 | CONV-05 | Phase 5 | Complete |
 | COMP-01 | Phase 7 | Pending |
 | COMP-02 | Phase 7 | Pending |
@@ -175,7 +175,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 3 | Complete |
 | TEST-03 | Phase 5 | Complete |
-| TEST-04 | Phase 6 | Pending |
+| TEST-04 | Phase 6 | Complete |
 | TEST-05 | Phase 7 | Pending |
 | TEST-06 | Phase 7 | Pending |
 | TEST-07 | Phase 8 | Pending |
