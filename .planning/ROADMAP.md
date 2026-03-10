@@ -16,9 +16,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Ring Foundation** - Polynomial ring arithmetic, Protocol interface, project scaffolding, and core parameter type
 - [x] **Phase 2: Gadget Decomposition and Ring Geometry** - Gadget decomposition, ring embedding, ring projection
-- [ ] **Phase 3: RLWE Encryption and Ciphertext Operations** - RLWE encrypt/decrypt, RLev/RGSW types, gadget product, external product, key switching
-- [ ] **Phase 4: Modulus Switching and Ring Switching** - Modulus switching, ring-switching key generation, ring switching
-- [ ] **Phase 5: Homomorphic Gates** - CMux, DMux, recursive tree variants, controlled rotation, RLWE-to-RGSW conversion
+- [x] **Phase 3: RLWE Encryption and Ciphertext Operations** - RLWE encrypt/decrypt, RLev/RGSW types, gadget product, external product, key switching
+- [x] **Phase 4: Modulus Switching and Ring Switching** - Modulus switching, ring-switching key generation, ring switching
+- [x] **Phase 5: Homomorphic Gates** - CMux, DMux, recursive tree variants, controlled rotation, RLWE-to-RGSW conversion
 - [ ] **Phase 6: LWE-to-RLWE Conversion** - MLWE ciphertext type, MLWE-to-MLWE conversion, full LWE-to-RLWE cascade
 - [ ] **Phase 7: Query and Response Compression** - Query compression setup/compress/decompress, response compression setup/compress/recover
 - [ ] **Phase 8: VIA-C Protocol Integration** - PIR Protocol interfaces, database encoding, Setup/Query/Answer/Recover, parameter presets
@@ -70,8 +70,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Ciphertext types, discrete Gaussian sampling, encode/decode, encrypt/decrypt
-- [ ] 03-02-PLAN.md — RLev/RGSW encryption, gadget product, external product, key switching, noise measurement, re-exports, docs
+- [x] 03-01-PLAN.md — Ciphertext types, discrete Gaussian sampling, encode/decode, encrypt/decrypt
+- [x] 03-02-PLAN.md — RLev/RGSW encryption, gadget product, external product, key switching, noise measurement, re-exports, docs
 
 ### Phase 4: Modulus Switching and Ring Switching
 **Goal**: Ciphertexts can be rescaled between moduli and converted between polynomial rings of different dimensions while preserving the encrypted message
@@ -84,8 +84,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — New ciphertext types (ModSwitchedCiphertext, RingSwitchKey), modulus switching (symmetric + asymmetric)
-- [ ] 04-02-PLAN.md — Ring-switching key generation (GenRsk), ring switching, re-exports, module documentation
+- [x] 04-01-PLAN.md — New ciphertext types (ModSwitchedCiphertext, RingSwitchKey), modulus switching (symmetric + asymmetric)
+- [x] 04-02-PLAN.md — Ring-switching key generation (GenRsk), ring switching, re-exports, module documentation
 
 ### Phase 5: Homomorphic Gates
 **Goal**: Homomorphic multiplexer and demultiplexer gates work correctly, enabling encrypted selection and distribution over binary trees of encrypted control bits
@@ -100,8 +100,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — All gate functions (cmux, dmux, cmux_tree, dmux_tree, crot, rotate, rlwe_to_rgsw) with base gate tests
-- [ ] 05-02-PLAN.md — Tree variant and CRot tests, re-exports, module documentation
+- [x] 05-01-PLAN.md — All gate functions (cmux, dmux, cmux_tree, dmux_tree, crot, rotate, rlwe_to_rgsw) with base gate tests
+- [x] 05-02-PLAN.md — Tree variant and CRot tests, re-exports, module documentation
 
 ### Phase 6: LWE-to-RLWE Conversion
 **Goal**: LWE ciphertexts can be converted to RLWE ciphertexts through an iterative MLWE-to-MLWE cascade, enabling query decompression on the server
@@ -174,9 +174,9 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 |-------|----------------|--------|-----------|
 | 1. Ring Foundation | 3/3 | Complete | 2026-03-09 |
 | 2. Gadget Decomposition and Ring Geometry | 2/2 | Complete | 2026-03-09 |
-| 3. RLWE Encryption and Ciphertext Operations | 0/2 | Not started | - |
-| 4. Modulus Switching and Ring Switching | 1/2 | In Progress|  |
-| 5. Homomorphic Gates | 0/2 | Not started | - |
+| 3. RLWE Encryption and Ciphertext Operations | 2/2 | Complete | 2026-03-09 |
+| 4. Modulus Switching and Ring Switching | 2/2 | Complete | 2026-03-09 |
+| 5. Homomorphic Gates | 2/2 | Complete | 2026-03-10 |
 | 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
 | 7. Query and Response Compression | 0/0 | Not started | - |
 | 8. VIA-C Protocol Integration | 0/0 | Not started | - |

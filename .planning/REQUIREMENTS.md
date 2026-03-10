@@ -39,9 +39,9 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Homomorphic Gates
 
 - [x] **GATE-01**: CMux gate: homomorphic 1-out-of-2 selection via external product
-- [ ] **GATE-02**: 1-out-of-2^m CMux (Algorithm 1): recursive binary tree selection over m encrypted select bits
+- [x] **GATE-02**: 1-out-of-2^m CMux (Algorithm 1): recursive binary tree selection over m encrypted select bits
 - [x] **GATE-03**: DMux gate: homomorphic 1-to-2 demultiplexer via external product
-- [ ] **GATE-04**: 1-to-2^m DMux (Algorithm 2): recursive binary tree distribution over m encrypted control bits
+- [x] **GATE-04**: 1-to-2^m DMux (Algorithm 2): recursive binary tree distribution over m encrypted control bits
 - [x] **GATE-05**: CRot (Controlled Rotation): homomorphic rotation using RGSW-encrypted rotation bits
 
 ### LWE-to-RLWE Conversion
@@ -80,7 +80,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **TEST-01**: Unit tests for polynomial ring arithmetic (add, multiply, negacyclic reduction, embedding, projection, algebraic properties)
 - [x] **TEST-02**: Unit tests for RLWE encryption (encrypt-decrypt roundtrip, gadget decomposition correctness, external product correctness)
-- [ ] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
+- [x] **TEST-03**: Unit tests for each homomorphic gate (CMux selects correct branch, DMux routes correctly, CRot rotates correctly)
 - [ ] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
 - [ ] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
 - [ ] **TEST-06**: Unit tests for response compression (RespComp -> RespCompRecover recovers plaintext)
@@ -148,9 +148,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | OPS-02 | Phase 4 | Complete |
 | OPS-03 | Phase 4 | Complete |
 | GATE-01 | Phase 5 | Complete |
-| GATE-02 | Phase 5 | Pending |
+| GATE-02 | Phase 5 | Complete |
 | GATE-03 | Phase 5 | Complete |
-| GATE-04 | Phase 5 | Pending |
+| GATE-04 | Phase 5 | Complete |
 | GATE-05 | Phase 5 | Complete |
 | CONV-01 | Phase 6 | Pending |
 | CONV-02 | Phase 6 | Pending |
@@ -174,7 +174,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PARAM-03 | Phase 8 | Pending |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 3 | Complete |
-| TEST-03 | Phase 5 | Pending |
+| TEST-03 | Phase 5 | Complete |
 | TEST-04 | Phase 6 | Pending |
 | TEST-05 | Phase 7 | Pending |
 | TEST-06 | Phase 7 | Pending |

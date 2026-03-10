@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 05-01-PLAN.md
-last_updated: "2026-03-10T06:18:23.627Z"
-last_activity: 2026-03-10 -- Completed 05-01 homomorphic gates (cmux, dmux, rotate, rlwe_to_rgsw)
+stopped_at: Completed 05-02-PLAN.md
+last_updated: "2026-03-10T06:23:31Z"
+last_activity: 2026-03-10 -- Completed 05-02 gate tests and documentation (Phase 5 complete)
 progress:
   total_phases: 9
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 11
-  completed_plans: 10
-  percent: 91
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 5 in progress -- homomorphic gates
+**Current focus:** Phase 5 complete -- all homomorphic gates tested and documented
 
 ## Current Position
 
-Phase: 5 of 9 (Homomorphic Gates)
-Plan: 1 of 2 in current phase (05-01 complete)
-Status: 05-01 complete, 05-02 remaining
-Last activity: 2026-03-10 -- Completed 05-01 homomorphic gates (cmux, dmux, rotate, rlwe_to_rgsw)
+Phase: 5 of 9 (Homomorphic Gates) -- COMPLETE
+Plan: 2 of 2 in current phase (all complete)
+Status: Phase 5 complete, ready for Phase 6
+Last activity: 2026-03-10 -- Completed 05-02 gate tests and documentation
 
-Progress: [█████████░] 91%
+Progress: [███████████] 100% (Phase 5)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 5.5min
+- Total plans completed: 11
+- Average duration: 5.2min
 - Total execution time: 0.9 hours
 
 **By Phase:**
@@ -53,9 +53,10 @@ Progress: [█████████░] 91%
 | 04 | P01 | 4min | 1 | 3 |
 | 04 | P02 | 10min | 2 | 4 |
 | 05 | P01 | 10min | 1 | 3 |
+| 05 | P02 | 3min | 2 | 2 |
 
 **Recent Trend:**
-- Last 5 plans: 5min, 3min, 5min, 4min, 10min, 10min
+- Last 5 plans: 3min, 5min, 4min, 10min, 10min, 3min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -95,6 +96,7 @@ Recent decisions affecting current work:
 - [Phase 05]: rlwe_to_rgsw accepts per-level RLWE inputs: plan's replicated-sample construction mathematically unsound
 - [Phase 05]: Conversion key uses separate ck_base/ck_depth (base=2,depth=16) for fine gadget decomposition
 - [Phase 05]: Paper formula (B,0)+gadget_product(A,RLev(S^2)) for neg_s_m: mask=B+product.mask, body=product.body
+- [Phase 05]: DMux tree MSB-first bit ordering: bits[0] is MSB controlling first split; CMux tree LSB-first: bits[0] pairs adjacent leaves
 
 ### Pending Todos
 
@@ -106,6 +108,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T06:18:23.625Z
-Stopped at: Completed 05-01-PLAN.md
+Last session: 2026-03-10T06:23:31Z
+Stopped at: Completed 05-02-PLAN.md (Phase 5 complete)
 Resume file: None
