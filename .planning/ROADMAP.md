@@ -112,11 +112,11 @@ Plans:
   2. MLWE embedding (embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding) preserves the encrypted message
   3. MLWE-to-MLWE conversion (Conv_d) correctly converts (md,n)-MLWE to (m,nd)-MLWE via embedding + key switching
   4. Full LWE-to-RLWE conversion (iterative: rank-n dim-1 -> rank-1 dim-n in 2 log n steps) produces an RLWE ciphertext that decrypts to the original LWE-encrypted message
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md — MLWECiphertext/LWEToRLWEKey types, MLWE embedding, type conversions, LWE encrypt/decrypt helpers
+- [ ] 06-02-PLAN.md — Conv_d, LWE-to-RLWE cascade, key generation, re-exports, module documentation
 
 ### Phase 7: Query and Response Compression
 **Goal**: Query compression reduces client queries to O(log N) LWE ciphertexts, and response compression shrinks server answers via ring/modulus switching, with correct roundtrip recovery
@@ -177,7 +177,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 3. RLWE Encryption and Ciphertext Operations | 2/2 | Complete | 2026-03-09 |
 | 4. Modulus Switching and Ring Switching | 2/2 | Complete | 2026-03-09 |
 | 5. Homomorphic Gates | 2/2 | Complete | 2026-03-10 |
-| 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
+| 6. LWE-to-RLWE Conversion | 0/2 | Not started | - |
 | 7. Query and Response Compression | 0/0 | Not started | - |
 | 8. VIA-C Protocol Integration | 0/0 | Not started | - |
 | 9. Test Vectors, Demo, and Validation | 0/0 | Not started | - |
