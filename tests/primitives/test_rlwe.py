@@ -1,12 +1,15 @@
 """Tests for RLWE encryption primitives.
 
 Tests ciphertext types, discrete Gaussian sampling, keygen,
-encode/decode roundtrip, and encrypt/decrypt roundtrip.
+encode/decode roundtrip, encrypt/decrypt roundtrip, RLev/RGSW
+encryption, gadget product, external product, key switching,
+and noise measurement.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import math
 
 import pytest
 
@@ -17,7 +20,19 @@ from pir.primitives.ciphertext import (
     SecretKey,
 )
 from pir.primitives.ring import PolynomialRing
-from pir.primitives.rlwe import decode, decrypt, encode, encrypt, keygen
+from pir.primitives.rlwe import (
+    decode,
+    decrypt,
+    encode,
+    encrypt,
+    encrypt_rlev,
+    encrypt_rgsw,
+    external_product,
+    gadget_product,
+    key_switch,
+    keygen,
+    measure_noise,
+)
 from pir.primitives.sampling import DeterministicSampler
 
 
@@ -425,3 +440,297 @@ class TestEncryptDecrypt:
         assert isinstance(ct, RLWECiphertext)
         assert ct.degree == n
         assert ct.modulus == q
+
+
+# ---------------------------------------------------------------------------
+# TestGadgetProduct
+# ---------------------------------------------------------------------------
+
+
+class TestGadgetProduct:
+    """Tests for gadget product: plaintext x RLev -> RLWE."""
+
+    # Parameters: n=64, q=65537, p=2, base=4, depth=3
+    # Delta = ceil(65537/2) = 32769, noise tolerance ~16384
+
+    def test_gadget_product_correctness(self) -> None:
+        """Gadget product of M1 and RLev(M2) decrypts to M1*M2 mod p."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"gp-correct-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # M2: small polynomial (constant 1 -- the identity)
+        m2 = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
+        rlev_sampler = DeterministicSampler(b"gp-correct-rlev")
+        rlev = encrypt_rlev(m2, sk, rlev_sampler, n, q, base, depth)
+
+        # M1: encoded message
+        msg1_coeffs = [1, 0, 1, 0] + [0] * (n - 4)
+        msg1 = PolynomialRing.from_coefficients(msg1_coeffs, n, p)
+        encoded_m1 = encode(msg1, q, p)
+
+        # Gadget product: should approximate RLWE(encoded_m1 * m2) = RLWE(encoded_m1)
+        result = gadget_product(encoded_m1, rlev, base, depth)
+        assert isinstance(result, RLWECiphertext)
+
+        # Decrypt the result
+        decrypted = decrypt(result, sk, q, p)
+        assert decrypted == msg1
+
+    def test_gadget_product_identity(self) -> None:
+        """Gadget product with M1=1 (constant poly) recovers RLev's message."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"gp-identity-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # Encode a test message for the RLev
+        msg_coeffs = [1, 1, 0, 1] + [0] * (n - 4)
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded_msg = encode(msg, q, p)
+
+        rlev_sampler = DeterministicSampler(b"gp-identity-rlev")
+        rlev = encrypt_rlev(encoded_msg, sk, rlev_sampler, n, q, base, depth)
+
+        # M1 = 1 (identity in the ring)
+        identity = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
+
+        result = gadget_product(identity, rlev, base, depth)
+        decrypted = decrypt(result, sk, q, p)
+        assert decrypted == msg
+
+
+# ---------------------------------------------------------------------------
+# TestExternalProduct
+# ---------------------------------------------------------------------------
+
+
+class TestExternalProduct:
+    """Tests for external product: RGSW x RLWE -> RLWE."""
+
+    # Parameters: n=64, q=65537, p=2, base=4, depth=3
+
+    def test_external_product_correctness(self) -> None:
+        """RGSW(1) * RLWE(M) decrypts to 1*M = M."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"ep-correct-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # RGSW of bit b=1
+        bit_one = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
+        rgsw_sampler = DeterministicSampler(b"ep-correct-rgsw")
+        rgsw = encrypt_rgsw(bit_one, sk, rgsw_sampler, n, q, base, depth)
+
+        # RLWE of message M
+        msg_coeffs = [1, 0, 1, 1] + [0] * (n - 4)
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded_msg = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"ep-correct-enc")
+        rlwe = encrypt(encoded_msg, sk, enc_sampler, n, q)
+
+        # External product: RGSW(1) * RLWE(M) should decrypt to M
+        result = external_product(rgsw, rlwe, base, depth)
+        decrypted = decrypt(result, sk, q, p)
+        assert decrypted == msg
+
+    def test_external_product_zero_bit(self) -> None:
+        """RGSW(0) * RLWE(M) decrypts to 0."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"ep-zero-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # RGSW of bit b=0
+        bit_zero = PolynomialRing.zero(n, q)
+        rgsw_sampler = DeterministicSampler(b"ep-zero-rgsw")
+        rgsw = encrypt_rgsw(bit_zero, sk, rgsw_sampler, n, q, base, depth)
+
+        # RLWE of non-zero message M
+        msg_coeffs = [1, 1, 1, 1] + [0] * (n - 4)
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded_msg = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"ep-zero-enc")
+        rlwe = encrypt(encoded_msg, sk, enc_sampler, n, q)
+
+        # External product: RGSW(0) * RLWE(M) should decrypt to 0
+        result = external_product(rgsw, rlwe, base, depth)
+        decrypted = decrypt(result, sk, q, p)
+        zero_msg = PolynomialRing.zero(n, p)
+        assert decrypted == zero_msg
+
+    def test_external_product_with_polynomial(self) -> None:
+        """RGSW(M1) * RLWE(M2) decrypts to M1*M2 mod p."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"ep-poly-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # M1: small polynomial for RGSW (must be in R_{n,q})
+        # Use constant 1 + X for a simple polynomial product test
+        m1 = PolynomialRing.from_coefficients([1, 1] + [0] * (n - 2), n, q)
+        rgsw_sampler = DeterministicSampler(b"ep-poly-rgsw")
+        rgsw = encrypt_rgsw(m1, sk, rgsw_sampler, n, q, base, depth)
+
+        # M2: message encoded for RLWE
+        # Use constant 1 so product is just m1
+        msg2_coeffs = [1] + [0] * (n - 1)
+        msg2 = PolynomialRing.from_coefficients(msg2_coeffs, n, p)
+        encoded_msg2 = encode(msg2, q, p)
+        enc_sampler = DeterministicSampler(b"ep-poly-enc")
+        rlwe = encrypt(encoded_msg2, sk, enc_sampler, n, q)
+
+        # External product: RGSW(1+X) * RLWE(Enc(1)) should give RLWE((1+X)*Delta)
+        # Decrypt: m1 * m2 mod p in plaintext space
+        result = external_product(rgsw, rlwe, base, depth)
+        decrypted = decrypt(result, sk, q, p)
+
+        # Expected: (1+X) * 1 = (1+X) mod p
+        expected_coeffs = [1, 1] + [0] * (n - 2)
+        expected = PolynomialRing.from_coefficients(expected_coeffs, n, p)
+        assert decrypted == expected
+
+
+# ---------------------------------------------------------------------------
+# TestKeySwitch
+# ---------------------------------------------------------------------------
+
+
+class TestKeySwitch:
+    """Tests for key switching: convert ciphertext between keys."""
+
+    # Parameters: n=64, q=65537, p=16, base=4, depth=3
+
+    def test_key_switch_correctness(self) -> None:
+        """Key-switched ciphertext decrypts correctly under new key."""
+        n, q, p = 64, 65537, 16
+        base, depth = 4, 3
+
+        # Generate two keys
+        key_sampler1 = DeterministicSampler(b"ks-correct-key1")
+        sk1 = keygen(key_sampler1, n, q, "ternary")
+        key_sampler2 = DeterministicSampler(b"ks-correct-key2")
+        sk2 = keygen(key_sampler2, n, q, "ternary")
+
+        # Create key-switching key: ksk = RLev_{sk2}(sk1.poly)
+        ksk_sampler = DeterministicSampler(b"ks-correct-ksk")
+        ksk = encrypt_rlev(sk1.poly, sk2, ksk_sampler, n, q, base, depth)
+
+        # Encrypt message under sk1
+        msg_coeffs = [i % p for i in range(n)]
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"ks-correct-enc")
+        ct = encrypt(encoded, sk1, enc_sampler, n, q)
+
+        # Key switch to sk2
+        ct_switched = key_switch(ct, ksk, base, depth)
+
+        # Decrypt under sk2 should recover original plaintext
+        decrypted = decrypt(ct_switched, sk2, q, p)
+        assert decrypted == msg
+
+    def test_key_switch_different_keys(self) -> None:
+        """Decryption under original key fails after key switch."""
+        n, q, p = 64, 65537, 16
+        base, depth = 4, 3
+
+        # Generate two keys
+        key_sampler1 = DeterministicSampler(b"ks-diff-key1")
+        sk1 = keygen(key_sampler1, n, q, "ternary")
+        key_sampler2 = DeterministicSampler(b"ks-diff-key2")
+        sk2 = keygen(key_sampler2, n, q, "ternary")
+
+        # Create key-switching key
+        ksk_sampler = DeterministicSampler(b"ks-diff-ksk")
+        ksk = encrypt_rlev(sk1.poly, sk2, ksk_sampler, n, q, base, depth)
+
+        # Encrypt non-zero message under sk1
+        msg_coeffs = [1] * n
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"ks-diff-enc")
+        ct = encrypt(encoded, sk1, enc_sampler, n, q)
+
+        # Key switch to sk2
+        ct_switched = key_switch(ct, ksk, base, depth)
+
+        # Decrypt under sk1 (wrong key) should NOT give original message
+        decrypted_wrong = decrypt(ct_switched, sk1, q, p)
+        assert decrypted_wrong != msg
+
+
+# ---------------------------------------------------------------------------
+# TestMeasureNoise
+# ---------------------------------------------------------------------------
+
+
+class TestMeasureNoise:
+    """Tests for noise measurement helper."""
+
+    def test_noise_below_budget(self) -> None:
+        """Fresh ciphertext noise is below log2(q/(2p))."""
+        n, q, p = 64, 65537, 16
+        key_sampler = DeterministicSampler(b"noise-budget-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+        msg_coeffs = [i % p for i in range(n)]
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"noise-budget-enc")
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+
+        noise = measure_noise(ct, sk)
+        # Noise budget: log2(q / (2*p)) = log2(65537 / 32) ~ 11.0
+        budget = math.log2(q / (2 * p))
+        assert noise < budget, (
+            f"Noise {noise:.2f} exceeds budget {budget:.2f}"
+        )
+
+    def test_noise_increases_after_product(self) -> None:
+        """Noise increases after gadget product operation."""
+        n, q, p = 64, 65537, 2
+        base, depth = 4, 3
+        key_sampler = DeterministicSampler(b"noise-grow-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # Fresh RLWE encryption
+        msg_coeffs = [1] + [0] * (n - 1)
+        msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
+        encoded = encode(msg, q, p)
+        enc_sampler = DeterministicSampler(b"noise-grow-enc")
+        ct = encrypt(encoded, sk, enc_sampler, n, q)
+        noise_before = measure_noise(ct, sk)
+
+        # RLev encryption of identity (1)
+        identity = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
+        rlev_sampler = DeterministicSampler(b"noise-grow-rlev")
+        rlev = encrypt_rlev(identity, sk, rlev_sampler, n, q, base, depth)
+
+        # Gadget product: should preserve message but increase noise
+        result = gadget_product(ct.mask, rlev, base, depth)
+        # Build a full RLWE from gadget product for noise measurement
+        # Actually, let's use external product which gives us back a proper RLWE
+        rgsw_sampler = DeterministicSampler(b"noise-grow-rgsw")
+        rgsw = encrypt_rgsw(identity, sk, rgsw_sampler, n, q, base, depth)
+        result_ct = external_product(rgsw, ct, base, depth)
+
+        noise_after = measure_noise(result_ct, sk)
+        assert noise_after > noise_before, (
+            f"Noise did not increase: before={noise_before:.2f}, "
+            f"after={noise_after:.2f}"
+        )
+
+    def test_noiseless_ciphertext(self) -> None:
+        """Noiseless ciphertext (zero noise) returns -inf."""
+        n, q = 64, 65537
+        key_sampler = DeterministicSampler(b"noise-zero-key")
+        sk = keygen(key_sampler, n, q, "ternary")
+
+        # Manually create a noiseless ciphertext: body = mask * sk (no error)
+        mask = PolynomialRing.zero(n, q)
+        body = PolynomialRing.zero(n, q)
+        ct = RLWECiphertext(mask=mask, body=body)
+
+        noise = measure_noise(ct, sk)
+        assert noise == float("-inf")
