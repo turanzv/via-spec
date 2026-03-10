@@ -18,7 +18,9 @@ Functions:
 from __future__ import annotations
 
 from pir.primitives.ciphertext import (
+    LWEToRLWEKey,
     MLWECiphertext,
+    RLevCiphertext,
     RLWECiphertext,
     SecretKey,
 )
@@ -171,3 +173,82 @@ def decrypt_lwe(
     # Round: (p * c_centered + q // 2) // q
     val = (p * c_centered + q // 2) // q
     return val % p
+
+
+def conv_d(
+    ct: MLWECiphertext,
+    step_keys: tuple[RLevCiphertext, ...],
+    base: int,
+    depth: int,
+) -> MLWECiphertext:
+    """Convert (2m, n)-MLWE to (m, 2n)-MLWE via embedding + key switching.
+
+    Implements a single Conv_2 step of the LWE-to-RLWE cascade.
+    Partitions the input masks into 2 groups, embeds each group,
+    performs MLWE key switching via Insert+KeySwitch+Extract,
+    and combines the results with the embedded body.
+
+    Args:
+        ct: Input (2m, n)-MLWE ciphertext.
+        step_keys: 2 RLev key-switching keys, one per group.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        (m, 2n)-MLWE ciphertext under the target key.
+    """
+    raise NotImplementedError("conv_d not yet implemented")
+
+
+def gen_lwe_to_rlwe_key(
+    sk_lwe: SecretKey,
+    sk_rlwe: SecretKey,
+    sampler: DeterministicSampler,
+    n: int,
+    q: int,
+    base: int,
+    depth: int,
+) -> LWEToRLWEKey:
+    """Generate all step keys for the LWE-to-RLWE conversion cascade.
+
+    Produces 2*log2(n) RLev key-switching keys. At each cascade step k,
+    two keys (one per group in Conv_2) convert from the Inserted source
+    key chunk to the RLWE target key, both operating in R_{n,q}.
+
+    Args:
+        sk_lwe: LWE secret key (RLWE SecretKey whose coefficients form
+            the LWE key vector).
+        sk_rlwe: Target RLWE secret key in R_{n,q}.
+        sampler: Deterministic sampler for reproducible key generation.
+        n: Target RLWE ring degree.
+        q: Ring modulus.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        LWEToRLWEKey with 2*log2(n) step keys.
+    """
+    raise NotImplementedError("gen_lwe_to_rlwe_key not yet implemented")
+
+
+def lwe_to_rlwe(
+    ct: MLWECiphertext,
+    key: LWEToRLWEKey,
+    base: int,
+    depth: int,
+) -> MLWECiphertext:
+    """Convert (n,1)-MLWE (LWE) to (1,n)-MLWE (RLWE) via iterative cascade.
+
+    Applies log2(n) Conv_2 steps, each halving the rank and doubling
+    the degree. Consumes 2 step keys per step from the LWEToRLWEKey.
+
+    Args:
+        ct: Input (n,1)-MLWE ciphertext (LWE).
+        key: LWEToRLWEKey with 2*log2(n) step keys.
+        base: Gadget base B.
+        depth: Gadget depth l.
+
+    Returns:
+        (1,n)-MLWE ciphertext under the RLWE target key.
+    """
+    raise NotImplementedError("lwe_to_rlwe not yet implemented")
