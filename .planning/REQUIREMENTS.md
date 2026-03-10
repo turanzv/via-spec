@@ -19,10 +19,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Encryption
 
-- [ ] **ENC-01**: RLWE encryption Protocol interface (KeyGen, Ecd, Enc, Dec) over configurable R_{n,q}
-- [ ] **ENC-02**: Reference RLWE implementation with secret key generation (configurable distribution: ternary, discrete Gaussian, uniform bounded)
-- [ ] **ENC-03**: Encoding with Delta = ceil(q/p) scaling and decoding with rounding
-- [ ] **ENC-04**: Encrypt produces (A, AS + E + M) tuple; Decrypt computes floor((B - AS) / Delta)
+- [x] **ENC-01**: RLWE encryption Protocol interface (KeyGen, Ecd, Enc, Dec) over configurable R_{n,q}
+- [x] **ENC-02**: Reference RLWE implementation with secret key generation (configurable distribution: ternary, discrete Gaussian, uniform bounded)
+- [x] **ENC-03**: Encoding with Delta = ceil(q/p) scaling and decoding with rounding
+- [x] **ENC-04**: Encrypt produces (A, AS + E + M) tuple; Decrypt computes floor((B - AS) / Delta)
 - [ ] **ENC-05**: RLev ciphertext type (tuple of l RLWE ciphertexts at gadget-scaled messages)
 - [ ] **ENC-06**: RGSW ciphertext type (pair of RLev: RLev(-SM) x RLev(M))
 - [x] **ENC-07**: Approximate gadget decomposition with configurable base B and depth l (signed balanced representation)
@@ -134,10 +134,10 @@ Deferred to future release. Tracked but not in current roadmap.
 | RING-05 | Phase 1 | Complete |
 | RING-06 | Phase 2 | Complete |
 | RING-07 | Phase 2 | Complete |
-| ENC-01 | Phase 3 | Pending |
-| ENC-02 | Phase 3 | Pending |
-| ENC-03 | Phase 3 | Pending |
-| ENC-04 | Phase 3 | Pending |
+| ENC-01 | Phase 3 | Complete |
+| ENC-02 | Phase 3 | Complete |
+| ENC-03 | Phase 3 | Complete |
+| ENC-04 | Phase 3 | Complete |
 | ENC-05 | Phase 3 | Pending |
 | ENC-06 | Phase 3 | Pending |
 | ENC-07 | Phase 2 | Complete |
