@@ -2,13 +2,15 @@
 
 Implements: VIA Section 2.2, ciphertext types.
 
-Provides six frozen dataclass types:
+Provides eight frozen dataclass types:
 - SecretKey: wraps a PolynomialRing for type safety
 - RLWECiphertext: (mask, body) pair with validation
 - RLevCiphertext: tuple of RLWE ciphertexts at gadget-scaled messages
 - RGSWCiphertext: pair of RLev components for homomorphic multiplication
 - ModSwitchedCiphertext: (mask, body) with potentially different moduli
 - RingSwitchKey: tuple of RLev ciphertexts for ring dimension reduction
+- MLWECiphertext: (masks, body) for rank-m MLWE ciphertexts
+- LWEToRLWEKey: step keys for LWE-to-RLWE conversion cascade
 
 All types are immutable (frozen=True) to prevent accidental ciphertext
 mutation during homomorphic operations.
@@ -16,6 +18,7 @@ mutation during homomorphic operations.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from pir.primitives.ring import PolynomialRing
@@ -175,4 +178,92 @@ class RingSwitchKey:
             raise ValueError(
                 f"Expected {expected} samples (d = {self.source_degree} // "
                 f"{self.target_degree}), got {len(self.samples)}"
+            )
+
+
+@dataclass(frozen=True)
+class MLWECiphertext:
+    """MLWE ciphertext: rank-m ciphertext with m masks and one body.
+
+    An (m, n)-MLWE ciphertext consists of m mask polynomials
+    A_0, ..., A_{m-1} in R_{n,q} and one body polynomial
+    B = sum(A_i * S_i) + E + Delta*M in R_{n,q}.
+
+    For LWE ciphertexts (degree=1), each component is a scalar
+    wrapped in a degree-1 PolynomialRing.
+
+    Args:
+        masks: Tuple of mask polynomials (A_0, ..., A_{m-1}) in R_{n,q}.
+        body: The body polynomial B in R_{n,q}.
+
+    Raises:
+        ValueError: If masks is empty, or if any mask or body has
+            different degree or modulus from the others.
+    """
+
+    masks: tuple[PolynomialRing, ...]
+    body: PolynomialRing
+
+    def __post_init__(self) -> None:
+        """Validate non-empty masks and consistent degree/modulus."""
+        if len(self.masks) == 0:
+            raise ValueError("masks must not be empty")
+        expected_degree = self.body.degree
+        expected_modulus = self.body.modulus
+        for i, mask in enumerate(self.masks):
+            if mask.degree != expected_degree:
+                raise ValueError(
+                    f"mask[{i}] degree {mask.degree} != "
+                    f"body degree {expected_degree}"
+                )
+            if mask.modulus != expected_modulus:
+                raise ValueError(
+                    f"mask[{i}] modulus {mask.modulus} != "
+                    f"body modulus {expected_modulus}"
+                )
+
+    @property
+    def rank(self) -> int:
+        """Number of masks m (MLWE rank)."""
+        return len(self.masks)
+
+    @property
+    def degree(self) -> int:
+        """Ring degree n of this ciphertext."""
+        return self.body.degree
+
+    @property
+    def modulus(self) -> int:
+        """Ring modulus q of this ciphertext."""
+        return self.body.modulus
+
+
+@dataclass(frozen=True)
+class LWEToRLWEKey:
+    """Key material for LWE-to-RLWE conversion cascade.
+
+    Contains 2*log2(target_degree) RLev key-switching keys used
+    by the conv_d cascade that converts an (n,1)-MLWE (LWE) ciphertext
+    into a (1,n)-MLWE (RLWE) ciphertext through iterative rank-halving
+    and dimension-doubling steps.
+
+    Args:
+        step_keys: Tuple of RLev ciphertexts for each conversion step.
+        target_degree: The target RLWE ring degree n.
+
+    Raises:
+        ValueError: If len(step_keys) != 2 * log2(target_degree).
+    """
+
+    step_keys: tuple[RLevCiphertext, ...]
+    target_degree: int
+
+    def __post_init__(self) -> None:
+        """Validate step_keys count matches 2*log2(target_degree)."""
+        expected = 2 * int(math.log2(self.target_degree))
+        if len(self.step_keys) != expected:
+            raise ValueError(
+                f"Expected {expected} step_keys "
+                f"(2 * log2({self.target_degree})), "
+                f"got {len(self.step_keys)}"
             )

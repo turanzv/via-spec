@@ -4,6 +4,8 @@ Re-exports core primitives for convenience.
 """
 
 from pir.primitives.ciphertext import (
+    LWEToRLWEKey,
+    MLWECiphertext,
     ModSwitchedCiphertext,
     RGSWCiphertext,
     RingSwitchKey,
@@ -25,6 +27,13 @@ from pir.primitives.gates import (
     dmux_tree,
     rlwe_to_rgsw,
     rotate,
+)
+from pir.primitives.mlwe import (
+    decrypt_lwe,
+    embed_mlwe,
+    encrypt_lwe,
+    mlwe_to_rlwe,
+    rlwe_to_mlwe,
 )
 from pir.primitives.rlwe import (
     decode,
@@ -49,6 +58,8 @@ __all__ = [
     "RLWECiphertext",
     "RLevCiphertext",
     "RGSWCiphertext",
+    "MLWECiphertext",
+    "LWEToRLWEKey",
     "ModSwitchedCiphertext",
     "RingSwitchKey",
     "gadget_decompose",
@@ -69,6 +80,11 @@ __all__ = [
     "external_product",
     "key_switch",
     "measure_noise",
+    "embed_mlwe",
+    "rlwe_to_mlwe",
+    "mlwe_to_rlwe",
+    "encrypt_lwe",
+    "decrypt_lwe",
     "mod_switch",
     "gen_rsk",
     "ring_switch",
