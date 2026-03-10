@@ -21,7 +21,6 @@ import math
 
 from pir.primitives.ciphertext import (
     DecompressedQuery,
-    LWEToRLWEKey,
     MLWECiphertext,
     QueryCompressionKey,
     RGSWCiphertext,
