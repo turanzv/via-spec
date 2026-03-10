@@ -9,12 +9,14 @@ cross-language reproducible random generation, approximate gadget
 decomposition for homomorphic multiplication, ring embedding/projection
 operations for mapping polynomials between rings of different dimensions,
 immutable ciphertext types (RLWE, RLev, RGSW, ModSwitchedCiphertext,
-RingSwitchKey), RLWE encryption operations including homomorphic
-multiplication via external product, modulus switching for rescaling
-ciphertexts between moduli, ring switching for converting ciphertexts
-between polynomial rings of different dimensions, and homomorphic gate
-primitives (CMux, DMux, CRot, RLWE-to-RGSW) for encrypted selection
-and routing.
+RingSwitchKey, QueryCompressionKey, DecompressedQuery), RLWE encryption
+operations including homomorphic multiplication via external product,
+modulus switching for rescaling ciphertexts between moduli, ring switching
+for converting ciphertexts between polynomial rings of different dimensions,
+homomorphic gate primitives (CMux, DMux, CRot, RLWE-to-RGSW) for encrypted
+selection and routing, query compression for reducing client queries to
+O(log N) LWE ciphertexts, and response compression for shrinking server
+answers via modulus switching and ring switching.
 
 ## Modules
 
@@ -431,6 +433,98 @@ ct_rlwe = mlwe_to_rlwe(ct_mlwe)
 # Decrypt: coefficient 0 recovers the original scalar
 decrypted = decrypt(ct_rlwe, sk, q, p)
 assert decrypted.coefficients[0] == 7
+```
+
+### query_comp.py - Query Compression
+
+**Purpose:** VIA-C query compression (Section 4.2, Figure 6). Compresses a
+database index into O(log N) LWE ciphertexts on the client side, and
+decompresses them into RGSW ciphertexts on the server side via the
+LWE-to-RLWE and RLWE-to-RGSW cascades from Phases 5-6.
+
+**Public API:**
+- `decompose_index(index, I, J, n1) -> tuple[int, int, int]` -- Decompose flat index into (alpha, beta, gamma) for DMux/CMux/CRot
+- `query_comp_setup(secret_key, sampler, n, q, base, depth, ck_base, ck_depth) -> QueryCompressionKey` -- Generate keys for query decompression (LWE-to-RLWE + RLWE-to-RGSW)
+- `query_comp(index, secret_key, sampler, I, J, n1, n2, q, base, depth) -> list[MLWECiphertext]` -- Compress index into gadget-scaled LWE ciphertexts
+- `query_decomp(lwe_query, comp_key, I, J, n1, n2, q, base, depth, base_conv, depth_conv, ck_base, ck_depth) -> DecompressedQuery` -- Server-side decompression to RGSW ciphertexts
+
+**Usage example:**
+```python
+from pir.primitives.query_comp import (
+    decompose_index, query_comp_setup, query_comp, query_decomp,
+)
+from pir.primitives.rlwe import keygen
+from pir.primitives.sampling import DeterministicSampler
+
+n, q, p = 8, 65537, 16
+base, depth = 8, 6
+ck_base, ck_depth = 2, 16
+I, J = 2, 2
+
+sk = keygen(DeterministicSampler(b"key"), n, q, "ternary")
+
+# Decompose index into row/col/rotation components
+alpha, beta, gamma = decompose_index(0, I, J, n)
+
+# Generate compression key material
+comp_key = query_comp_setup(
+    sk, DeterministicSampler(b"setup"), n, q, base, depth, ck_base, ck_depth
+)
+
+# Client: compress query index into LWE ciphertexts
+lwe_query = query_comp(
+    0, sk, DeterministicSampler(b"query"), I, J, n, n // 2, q, base, depth
+)
+
+# Server: decompress LWE query into RGSW ciphertexts
+decompressed = query_decomp(
+    lwe_query, comp_key, I, J, n, n // 2, q, base, depth,
+    base, depth, ck_base, ck_depth
+)
+# decompressed.dmux_bits, decompressed.cmux_bits, decompressed.crot_bits
+```
+
+### resp_comp.py - Response Compression
+
+**Purpose:** VIA-C response compression (Section 4.3, Figure 7). Thin wrappers
+around mod_switch and ring_switch that exist for paper-to-code traceability.
+Compresses the server's answer ciphertext from R_{n1,q2} to R_{n2,q3} via
+symmetric modulus switching followed by ring switching.
+
+**Public API:**
+- `resp_comp_setup(sk_source, sk_target, sampler, n2, q, base, depth) -> RingSwitchKey` -- Generate ring-switching key (centers source key to target modulus if needed)
+- `resp_comp(ct, rsk, q3, q4, base, depth) -> RLWECiphertext` -- Compress answer via symmetric ModSwitch to q3 then RingSwitch to R_{n2,q3}
+- `resp_comp_recover(ct, secret_key, q, p) -> PolynomialRing` -- Decrypt compressed answer under target key S2
+
+**Usage example:**
+```python
+from pir.primitives.resp_comp import resp_comp_setup, resp_comp, resp_comp_recover
+from pir.primitives.ring_ops import project_at
+from pir.primitives.rlwe import keygen, encode, encrypt
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.sampling import DeterministicSampler
+
+n1, n2 = 64, 16
+q2, q3, p = 65537, 8192, 16
+base, depth = 8, 6
+
+# Generate keys
+sk1 = keygen(DeterministicSampler(b"key1"), n1, q2, "ternary")
+sk2 = keygen(DeterministicSampler(b"key2"), n2, q3, "ternary")
+
+# Generate ring-switching key (auto-centers sk1 from q2 to q3)
+rsk = resp_comp_setup(sk1, sk2, DeterministicSampler(b"rsk"), n2, q3, base, depth)
+
+# Encrypt message under sk1 at q2
+msg = PolynomialRing.from_coefficients([i % p for i in range(n1)], n1, p)
+ct = encrypt(encode(msg, q2, p), sk1, DeterministicSampler(b"enc"), n1, q2)
+
+# Compress: mod_switch to q3 then ring_switch to R_{n2,q3}
+compressed = resp_comp(ct, rsk, q3, q3, base, depth)
+
+# Recover: decrypt under sk2
+recovered = resp_comp_recover(compressed, sk2, q3, p)
+assert recovered == project_at(msg, 0, n2)
 ```
 
 ## Protocol Interface

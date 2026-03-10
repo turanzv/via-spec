@@ -4,9 +4,11 @@ Re-exports core primitives for convenience.
 """
 
 from pir.primitives.ciphertext import (
+    DecompressedQuery,
     LWEToRLWEKey,
     MLWECiphertext,
     ModSwitchedCiphertext,
+    QueryCompressionKey,
     RGSWCiphertext,
     RingSwitchKey,
     RLevCiphertext,
@@ -38,6 +40,17 @@ from pir.primitives.mlwe import (
     mlwe_to_rlwe,
     rlwe_to_mlwe,
 )
+from pir.primitives.query_comp import (
+    decompose_index,
+    query_comp,
+    query_comp_setup,
+    query_decomp,
+)
+from pir.primitives.resp_comp import (
+    resp_comp,
+    resp_comp_recover,
+    resp_comp_setup,
+)
 from pir.primitives.rlwe import (
     decode,
     decrypt,
@@ -65,6 +78,8 @@ __all__ = [
     "LWEToRLWEKey",
     "ModSwitchedCiphertext",
     "RingSwitchKey",
+    "DecompressedQuery",
+    "QueryCompressionKey",
     "gadget_decompose",
     "gadget_vector",
     "reconstruct",
@@ -101,4 +116,11 @@ __all__ = [
     "dmux_tree",
     "rlwe_to_rgsw",
     "rotate",
+    "decompose_index",
+    "query_comp",
+    "query_comp_setup",
+    "query_decomp",
+    "resp_comp",
+    "resp_comp_recover",
+    "resp_comp_setup",
 ]
