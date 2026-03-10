@@ -243,38 +243,57 @@ class TestRLWEToRGSW:
     # Parameters: n=64, q=65537, p=2, base=4, depth=3
 
     def test_rlwe_to_rgsw_produces_usable_rgsw(self) -> None:
-        """Convert RLWE(M) to RGSW(M), use in external_product, verify result.
+        """Convert per-level RLWE(M*g[i]) to RGSW(M), verify with external_product.
 
-        The converted RGSW should work as a valid RGSW ciphertext
-        in external_product: RGSW(M) * RLWE(M') -> RLWE(M*M').
+        The VIA pipeline provides per-gadget-level RLWE ciphertexts
+        from LWE-to-RLWE conversion. Each ct_levels[i] encrypts M*g[i].
+        The conversion uses RLev(S^2) with a fine decomposition to keep
+        noise manageable. The resulting RGSW works in external_product.
         """
         n, q, p = 64, 65537, 2
+        # Gate-level parameters for the output RGSW
         base, depth = 4, 3
+        # Conversion key uses finer decomposition to reduce conversion noise.
+        # The gadget_product(A, RLev(S^2)) approximation error is proportional
+        # to (q / ck_base^ck_depth) * ||S^2||, so finer decomposition -> less noise.
+        ck_base, ck_depth = 2, 16
+
         key_sampler = DeterministicSampler(b"conv-key")
         sk = keygen(key_sampler, n, q, "ternary")
 
-        # Message M for RGSW conversion: use constant 1 (identity for multiplication)
+        # Message M for RGSW conversion: use constant 1 (identity)
         m_poly = PolynomialRing.from_coefficients([1] + [0] * (n - 1), n, q)
 
-        # Create RLWE(M) -- the input to rlwe_to_rgsw
-        enc_sampler = DeterministicSampler(b"conv-rlwe")
-        ct = encrypt(m_poly, sk, enc_sampler, n, q)
+        # Create per-level RLWE ciphertexts at gate params: RLWE(M*g[i])
+        # This simulates what the LWE-to-RLWE conversion produces
+        from pir.primitives.gadget import gadget_vector
 
-        # Conversion key: RLev_S(S^2)
+        gv = gadget_vector(q, base, depth)
+        ct_levels: list[RLWECiphertext] = []
+        for i in range(depth):
+            scaled_m = m_poly * gv[i]
+            level_sampler = DeterministicSampler(f"conv-rlwe-{i}".encode())
+            ct_i = encrypt(scaled_m, sk, level_sampler, n, q)
+            ct_levels.append(ct_i)
+
+        # Conversion key: RLev_S(S^2) at fine decomposition
         s_squared = sk.poly * sk.poly
         conv_key_sampler = DeterministicSampler(b"conv-key-rlev")
-        conversion_key = encrypt_rlev(s_squared, sk, conv_key_sampler, n, q, base, depth)
+        conversion_key = encrypt_rlev(
+            s_squared, sk, conv_key_sampler, n, q, ck_base, ck_depth
+        )
 
-        # m_rlev: RLev_S(M) -- provided by caller (in real pipeline from LWE-to-RLWE)
+        # m_rlev: RLev_S(M) at gate params
         m_rlev_sampler = DeterministicSampler(b"conv-m-rlev")
         m_rlev = encrypt_rlev(m_poly, sk, m_rlev_sampler, n, q, base, depth)
 
-        # Convert RLWE(M) to RGSW(M)
-        rgsw_converted = rlwe_to_rgsw(ct, conversion_key, m_rlev, base, depth)
+        # Convert to RGSW(M) using the conversion key
+        rgsw_converted = rlwe_to_rgsw(
+            ct_levels, conversion_key, m_rlev, ck_base, ck_depth
+        )
         assert isinstance(rgsw_converted, RGSWCiphertext)
 
-        # Verify: use the converted RGSW in external_product with RLWE(M')
-        # RGSW(1) * RLWE(M') should give RLWE(1*M') = RLWE(M')
+        # Verify: RGSW(1) * RLWE(M') should give RLWE(1*M') = RLWE(M')
         msg_prime = PolynomialRing.from_coefficients([1, 1] + [0] * (n - 2), n, p)
         encoded_prime = encode(msg_prime, q, p)
         enc_sampler2 = DeterministicSampler(b"conv-rlwe-prime")
