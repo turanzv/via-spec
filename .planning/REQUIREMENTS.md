@@ -46,8 +46,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### LWE-to-RLWE Conversion
 
-- [ ] **CONV-01**: MLWE ciphertext type ((m,n)-MLWE: key in R_{n,q}^m, ciphertext in R_{n,q}^{m+1})
-- [ ] **CONV-02**: MLWE embedding (embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding)
+- [x] **CONV-01**: MLWE ciphertext type ((m,n)-MLWE: key in R_{n,q}^m, ciphertext in R_{n,q}^{m+1})
+- [x] **CONV-02**: MLWE embedding (embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding)
 - [ ] **CONV-03**: MLWE-to-MLWE conversion (Conv_d: (md,n)-MLWE -> (m,nd)-MLWE via embedding + key switching)
 - [ ] **CONV-04**: LWE-to-RLWE conversion (iterative MLWE-to-MLWE: rank-n dim-1 -> rank-1 dim-n in 2 log n steps)
 - [x] **CONV-05**: RLWE-to-RGSW conversion (using gadget product with RLev(S^2))
@@ -152,8 +152,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | GATE-03 | Phase 5 | Complete |
 | GATE-04 | Phase 5 | Complete |
 | GATE-05 | Phase 5 | Complete |
-| CONV-01 | Phase 6 | Pending |
-| CONV-02 | Phase 6 | Pending |
+| CONV-01 | Phase 6 | Complete |
+| CONV-02 | Phase 6 | Complete |
 | CONV-03 | Phase 6 | Pending |
 | CONV-04 | Phase 6 | Pending |
 | CONV-05 | Phase 5 | Complete |

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 6 context gathered
-last_updated: "2026-03-10T06:44:35.828Z"
-last_activity: 2026-03-10 -- Completed 05-02 gate tests and documentation
+status: in-progress
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-03-10T07:04:15.000Z"
+last_activity: 2026-03-10 -- Completed 06-01 MLWE types and building blocks
 progress:
   total_phases: 9
   completed_phases: 5
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_plans: 13
+  completed_plans: 12
+  percent: 92
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 5 complete -- all homomorphic gates tested and documented
+**Current focus:** Phase 6 in progress -- MLWE types and building blocks complete, conv_d cascade next
 
 ## Current Position
 
-Phase: 5 of 9 (Homomorphic Gates) -- COMPLETE
-Plan: 2 of 2 in current phase (all complete)
-Status: Phase 5 complete, ready for Phase 6
-Last activity: 2026-03-10 -- Completed 05-02 gate tests and documentation
+Phase: 6 of 9 (LWE-to-RLWE Conversion) -- IN PROGRESS
+Plan: 1 of 2 in current phase (1 complete)
+Status: Plan 01 complete, Plan 02 (conv_d cascade) next
+Last activity: 2026-03-10 -- Completed 06-01 MLWE types and building blocks
 
-Progress: [███████████] 100% (Phase 5)
+Progress: [█████████░░] 92% (Phase 6, Plan 1/2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 5.2min
-- Total execution time: 0.9 hours
+- Total plans completed: 12
+- Average duration: 5.1min
+- Total execution time: 1.0 hours
 
 **By Phase:**
 
@@ -54,9 +54,10 @@ Progress: [███████████] 100% (Phase 5)
 | 04 | P02 | 10min | 2 | 4 |
 | 05 | P01 | 10min | 1 | 3 |
 | 05 | P02 | 3min | 2 | 2 |
+| 06 | P01 | 3min | 1 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 5min, 4min, 10min, 10min, 3min
+- Last 5 plans: 4min, 10min, 10min, 3min, 3min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -97,6 +98,9 @@ Recent decisions affecting current work:
 - [Phase 05]: Conversion key uses separate ck_base/ck_depth (base=2,depth=16) for fine gadget decomposition
 - [Phase 05]: Paper formula (B,0)+gadget_product(A,RLev(S^2)) for neg_s_m: mask=B+product.mask, body=product.body
 - [Phase 05]: DMux tree MSB-first bit ordering: bits[0] is MSB controlling first split; CMux tree LSB-first: bits[0] pairs adjacent leaves
+- [Phase 06]: LWE represented as MLWECiphertext(degree=1, rank=n) -- no separate LWE type needed
+- [Phase 06]: embed_mlwe uses slot=0 embedding only (iota_0) -- sufficient for conversion cascade
+- [Phase 06]: encrypt_lwe uses scalar arithmetic with degree-1 PolynomialRing wrappers
 
 ### Pending Todos
 
@@ -108,6 +112,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T06:44:35.818Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-lwe-to-rlwe-conversion/06-CONTEXT.md
+Last session: 2026-03-10T07:04:15.000Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: .planning/phases/06-lwe-to-rlwe-conversion/06-01-SUMMARY.md
