@@ -2,10 +2,16 @@
 
 This module defines structural (Protocol-based) interfaces that any
 implementation can satisfy via duck typing. Protocols grow phase-by-phase:
-Phase 1 adds RingElement, later phases add RLWEScheme, PIR protocols, etc.
+Phase 1 adds RingElement, Phase 8 adds PIR protocol interfaces.
 """
 
-from typing import Protocol, Self, runtime_checkable
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Protocol, Self, runtime_checkable
+
+if TYPE_CHECKING:
+    from pir.primitives.params import PIRParams
+    from pir.primitives.sampling import DeterministicSampler
 
 
 @runtime_checkable
@@ -117,4 +123,130 @@ class RingElement(Protocol):
 
     def __repr__(self) -> str:
         """String representation for debugging."""
+        ...
+
+
+# ---------------------------------------------------------------------------
+# PIR protocol interfaces (Phase 8)
+# ---------------------------------------------------------------------------
+
+
+class PIRQuery(Protocol):
+    """Marker protocol for PIR query types.
+
+    SEC: VIA-C Section 3, compressed query sent from client to server.
+    Concrete implementations (e.g., CompressedQuery) satisfy this via
+    structural typing.
+    """
+
+    ...
+
+
+class PIRAnswer(Protocol):
+    """Marker protocol for PIR answer types.
+
+    SEC: VIA-C Section 3, compressed answer sent from server to client.
+    Concrete implementations (e.g., CompressedAnswer) satisfy this via
+    structural typing.
+    """
+
+    ...
+
+
+class PIRPublicParams(Protocol):
+    """Marker protocol for PIR public parameter types.
+
+    SEC: VIA-C Figure 8, Setup output pp = (pp_qck, pp_rck).
+    Concrete implementations (e.g., PublicParams) satisfy this via
+    structural typing.
+    """
+
+    ...
+
+
+@runtime_checkable
+class PIRClient(Protocol):
+    """Protocol for PIR client implementations.
+
+    SEC: VIA-C Figure 8, client-side operations.
+    The client generates keys (setup), creates compressed queries (query),
+    and recovers plaintext records from compressed answers (recover).
+    """
+
+    def setup(self, sampler: DeterministicSampler) -> PIRPublicParams:
+        """Generate keys and public parameters.
+
+        Args:
+            sampler: Deterministic sampler for reproducible key generation.
+
+        Returns:
+            Public parameters to share with the server.
+        """
+        ...
+
+    def query(self, index: int, sampler: DeterministicSampler) -> PIRQuery:
+        """Create a compressed query for the given database index.
+
+        Args:
+            index: Flat database index to query.
+            sampler: Deterministic sampler for reproducible encryption.
+
+        Returns:
+            Compressed query to send to the server.
+        """
+        ...
+
+    def recover(self, answer: PIRAnswer) -> list[int]:
+        """Recover the plaintext record from a compressed answer.
+
+        Args:
+            answer: Compressed answer received from the server.
+
+        Returns:
+            Plaintext record as a list of integer coefficients mod p.
+        """
+        ...
+
+
+@runtime_checkable
+class PIRServer(Protocol):
+    """Protocol for PIR server implementations.
+
+    SEC: VIA-C Figure 8, server-side operations.
+    The server processes compressed queries against the encoded database
+    and returns compressed answers.
+    """
+
+    def answer(self, query: PIRQuery) -> PIRAnswer:
+        """Process a compressed query and return a compressed answer.
+
+        Args:
+            query: Compressed query from the client.
+
+        Returns:
+            Compressed answer for the client to recover.
+        """
+        ...
+
+
+class PIRModule(Protocol):
+    """Protocol for PIR module implementations.
+
+    A PIR module bundles a Client class, Server class, and a
+    create_params factory function. Enables: ``from pir import via_c;
+    client = via_c.Client(params)``.
+    """
+
+    Client: type
+    Server: type
+
+    def create_params(self, **kwargs: int | str) -> PIRParams:
+        """Create PIR parameters from keyword arguments.
+
+        Args:
+            **kwargs: Parameter overrides.
+
+        Returns:
+            Configured PIRParams instance.
+        """
         ...
