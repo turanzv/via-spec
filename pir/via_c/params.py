@@ -110,20 +110,22 @@ class CompressedAnswer:
 # ---------------------------------------------------------------------------
 
 # SEC: Toy parameters for fast tests. security_param=0 indicates no security claim.
-# OPT: Moduli chosen to survive full pipeline noise budget at small dimensions.
+# OPT: Moduli chosen to survive full 7-step pipeline noise budget at small
+# dimensions. Gadget depths fully cover their respective moduli (B^l >= q)
+# to minimize truncation noise in external products.
 TOY_PARAMS = PIRParams(
     n1=64, n2=16,
-    q1=2**32, q2=2**25, q3=2**16, q4=2**12, p=16,
-    gadget_base_1=4, gadget_depth_1=8,
-    gadget_base_2=4, gadget_depth_2=6,
-    gadget_base_rsk=8, gadget_depth_rsk=6,
+    q1=2**40, q2=2**32, q3=2**16, q4=2**12, p=16,
+    gadget_base_1=4, gadget_depth_1=20,
+    gadget_base_2=4, gadget_depth_2=16,
+    gadget_base_rsk=4, gadget_depth_rsk=8,
     key_dist_1="ternary", key_dist_2="ternary", key_bound_2=1,
     security_param=0,
 )
 TOY_I = 2
 TOY_J = 2
 TOY_CK_BASE = 2
-TOY_CK_DEPTH = 16
+TOY_CK_DEPTH = 40
 
 # VIA paper Appendix B, Tables 4-6
 # SEC: Realistic parameters matching C++ reference implementation.

@@ -27,7 +27,7 @@ from pir.primitives.ciphertext import (
     RLevCiphertext,
     RLWECiphertext,
 )
-from pir.primitives.gates import cmux_tree, crot, dmux_tree
+from pir.primitives.gates import cmux, cmux_tree, dmux_tree, rotate
 from pir.primitives.modswitch import mod_switch
 from pir.primitives.query_comp import query_decomp
 from pir.primitives.resp_comp import resp_comp
@@ -196,12 +196,33 @@ class Server:
         selected = cmux_tree(cmux_bits_q2, first_dim_results, base2, depth2)
 
         # ---------------------------------------------------------------
-        # Step 6: CRot
+        # Step 6: CRot (negative rotation for slot extraction)
         # SEC: VIA-C Figure 8, step 6 -- Controlled rotation
         # The rot RGSW bits must also be mod-switched from q1 to q2.
+        #
+        # The CRot multiplies the ciphertext by X^{-gamma} to bring
+        # the target sub-record (at slot gamma) to slot 0 for
+        # extraction by ring_switch (project_at slot 0).
+        #
+        # In the negacyclic ring R_{n1} = Z[X]/(X^{n1}+1):
+        #   X^{-2^i} = -X^{n1-2^i}
+        # So rotation by X^{-2^i} equals negation of rotate(ct, n1-2^i).
+        # The CMux absorbs the negation: when bit=1, select the negated
+        # rotated version.
+        #
+        # SEC: pi_0(M * X^{-gamma}) = f_gamma (algebraic identity for
+        # interleaved embedding, no negacyclic wrapping on slot 0 extraction).
         # ---------------------------------------------------------------
         crot_bits_q2 = [_mod_switch_rgsw(b, q2) for b in decompressed.crot_bits]
-        rotated = crot(crot_bits_q2, selected, base2, depth2)
+        rotated = selected
+        for i, bit in enumerate(crot_bits_q2):
+            # X^{-2^i} = -X^{n1-2^i}: rotate then negate
+            rot_ct = rotate(rotated, n1 - (1 << i))
+            neg_rot_ct = RLWECiphertext(
+                mask=-rot_ct.mask,
+                body=-rot_ct.body,
+            )
+            rotated = cmux(bit, rotated, neg_rot_ct, base2, depth2)
 
         # ---------------------------------------------------------------
         # Step 7: RespComp
