@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in-progress
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-03-10T04:56:02.000Z"
-last_activity: 2026-03-10 -- Completed 04-01 modulus switching with ModSwitchedCiphertext and RingSwitchKey types
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-03-10T05:09:47.000Z"
+last_activity: 2026-03-10 -- Completed 04-02 ring switching with gen_rsk and ring_switch, Phase 4 complete
 progress:
   total_phases: 9
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 9
-  completed_plans: 8
-  percent: 89
+  completed_plans: 9
+  percent: 100
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 4 Modulus and Ring Switching -- Plan 1 complete, Plan 2 next
+**Current focus:** Phase 4 complete -- ready for Phase 5 (Query Generation)
 
 ## Current Position
 
-Phase: 4 of 9 (Modulus Switching and Ring Switching) -- IN PROGRESS
-Plan: 1 of 2 in current phase (04-01 complete)
-Status: Plan 04-01 complete, ready for 04-02
-Last activity: 2026-03-10 -- Completed 04-01 modulus switching with ModSwitchedCiphertext and RingSwitchKey types
+Phase: 4 of 9 (Modulus Switching and Ring Switching) -- COMPLETE
+Plan: 2 of 2 in current phase (04-02 complete, phase done)
+Status: Phase 4 complete, ready for Phase 5
+Last activity: 2026-03-10 -- Completed 04-02 ring switching with gen_rsk and ring_switch, Phase 4 complete
 
-Progress: [████████░░] 89%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
-- Average duration: 4.4min
-- Total execution time: 0.6 hours
+- Total plans completed: 9
+- Average duration: 5.0min
+- Total execution time: 0.7 hours
 
 **By Phase:**
 
@@ -51,10 +51,11 @@ Progress: [████████░░] 89%
 | 03 | P01 | 3min | 2 | 4 |
 | 03 | P02 | 5min | 2 | 4 |
 | 04 | P01 | 4min | 1 | 3 |
+| 04 | P02 | 10min | 2 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 5min, 3min, 5min, 4min
-- Trend: Stable
+- Last 5 plans: 3min, 5min, 4min, 10min
+- Trend: Stable (P02 longer due to algorithm correction)
 
 *Updated after each plan completion*
 
@@ -88,6 +89,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Gadget product tests use p=2 for larger noise tolerance; key switch tests use p=16 with higher gadget depth
 - [Phase 04]: Center key coefficients before modulus reduction: [0,q) representation must be centered to (-q/2,q/2] before reducing mod new modulus
 - [Phase 04]: Integer-only nearest-integer rounding for modswitch: (c * q_dst + q_src // 2) // q_src
+- [Phase 04]: Negacyclic projection identity: pi_0(A*S) = sum_j pi_0(X^j*A) * pi_0(X^{-j}*S) where X^{-j} = -X^{n1-j}
+- [Phase 04]: gen_rsk encrypts pi_0(X^{-j}*S1) not pi_j(S1): naive pi_j decomposition invalid in negacyclic rings
 
 ### Pending Todos
 
@@ -99,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T04:56:02.000Z
-Stopped at: Completed 04-01-PLAN.md
-Resume file: .planning/phases/04-modulus-switching-and-ring-switching/04-01-SUMMARY.md
+Last session: 2026-03-10T05:09:47.000Z
+Stopped at: Completed 04-02-PLAN.md
+Resume file: .planning/phases/04-modulus-switching-and-ring-switching/04-02-SUMMARY.md
