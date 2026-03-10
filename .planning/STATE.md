@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 8 context updated - I/J moved to PublicParams
-last_updated: "2026-03-10T21:29:37.408Z"
-last_activity: 2026-03-10 -- Completed 07-02 response compression and Phase 7 finalization
+status: in_progress
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-03-10T22:01:50Z"
+last_activity: 2026-03-10 -- Completed 08-01 VIA-C protocol foundation
 progress:
   total_phases: 9
   completed_phases: 7
-  total_plans: 15
-  completed_plans: 15
-  percent: 97
+  total_plans: 17
+  completed_plans: 16
+  percent: 94
 ---
 
 # Project State
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 7 complete -- Query and response compression ready for Phase 8
+**Current focus:** Phase 8 in progress -- VIA-C protocol integration
 
 ## Current Position
 
-Phase: 7 of 9 (Query and Response Compression) -- COMPLETE
-Plan: 2 of 2 in current phase (2 complete)
-Status: Phase 7 complete, ready for Phase 8
-Last activity: 2026-03-10 -- Completed 07-02 response compression and Phase 7 finalization
+Phase: 8 of 9 (VIA-C Protocol Integration)
+Plan: 1 of 2 in current phase (1 complete)
+Status: Plan 08-01 complete, ready for 08-02
+Last activity: 2026-03-10 -- Completed 08-01 VIA-C protocol foundation
 
-Progress: [██████████░] 97% (Phase 7 complete, Plan 2/2)
+Progress: [█████████░] 94% (Phase 8, Plan 1/2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
-- Average duration: 5.3min
+- Total plans completed: 16
+- Average duration: 5.1min
 - Total execution time: 1.4 hours
 
 **By Phase:**
@@ -58,9 +58,10 @@ Progress: [██████████░] 97% (Phase 7 complete, Plan 2/2)
 | 06 | P02 | 12min | 2 | 5 |
 | 07 | P01 | 4min | 2 | 3 |
 | 07 | P02 | 5min | 2 | 4 |
+| 08 | P01 | 3min | 2 | 6 |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 3min, 12min, 4min, 5min
+- Last 5 plans: 12min, 4min, 5min, 3min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -111,6 +112,9 @@ Recent decisions affecting current work:
 - [Phase 07]: n2 parameter added to query_comp/query_decomp for rotation bit count from n1/n2
 - [Phase 07]: Symmetric mod_switch for resp_comp: paper Figure 7 specifies asymmetric but ring_switch cannot handle mixed moduli
 - [Phase 07]: Auto-centering source key in resp_comp_setup via _rekey helper for cross-modulus RSK generation
+- [Phase 08]: PublicParams includes ck_base/ck_depth for conversion key params separate from PIRParams
+- [Phase 08]: PIRClient and PIRServer are @runtime_checkable; marker protocols (PIRQuery, PIRAnswer, PIRPublicParams) are not
+- [Phase 08]: Client/Server stubs as None in __init__.py pending Plan 02 implementation
 
 ### Pending Todos
 
@@ -122,6 +126,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T21:29:37.405Z
-Stopped at: Phase 8 context updated - I/J moved to PublicParams
-Resume file: .planning/phases/08-via-c-protocol-integration/08-CONTEXT.md
+Last session: 2026-03-10T22:01:50Z
+Stopped at: Completed 08-01-PLAN.md
+Resume file: .planning/phases/08-via-c-protocol-integration/08-01-SUMMARY.md

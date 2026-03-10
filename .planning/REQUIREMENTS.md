@@ -63,8 +63,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### VIA-C Protocol
 
-- [ ] **PROT-01**: PIR Protocol interfaces (PIRClient, PIRServer, PIRParams, PIRModule) as typing.Protocol classes
-- [ ] **PROT-02**: Database encoding SetupDB: arrange N records as I x J matrix over R_{n1,p} using ring embedding
+- [x] **PROT-01**: PIR Protocol interfaces (PIRClient, PIRServer, PIRParams, PIRModule) as typing.Protocol classes
+- [x] **PROT-02**: Database encoding SetupDB: arrange N records as I x J matrix over R_{n1,p} using ring embedding
 - [ ] **PROT-03**: VIA-C Setup: generate keys (s, S1, S2), call QueryCompSetup + RespCompSetup, output (pp, qk)
 - [ ] **PROT-04**: VIA-C Query: decompose index into (alpha, beta, gamma), call QueryComp, output compressed LWE query
 - [ ] **PROT-05**: VIA-C Answer: 7-step pipeline (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp)
@@ -73,8 +73,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Parameters
 
 - [x] **PARAM-01**: Parameterizable PIRParams dataclass (n1, n2, moduli chain q1>q2>q3>q4>p, gadget bases/depths, key distributions, security parameter)
-- [ ] **PARAM-02**: Small/toy parameter preset for fast testing (e.g., n1=64, n2=16, small moduli — mathematically correct but not secure)
-- [ ] **PARAM-03**: Realistic parameter preset targeting <=1GB database with 32-byte records (matching paper's concrete parameters)
+- [x] **PARAM-02**: Small/toy parameter preset for fast testing (e.g., n1=64, n2=16, small moduli — mathematically correct but not secure)
+- [x] **PARAM-03**: Realistic parameter preset targeting <=1GB database with 32-byte records (matching paper's concrete parameters)
 
 ### Test Suite
 
@@ -163,15 +163,15 @@ Deferred to future release. Tracked but not in current roadmap.
 | COMP-04 | Phase 7 | Complete |
 | COMP-05 | Phase 7 | Complete |
 | COMP-06 | Phase 7 | Complete |
-| PROT-01 | Phase 8 | Pending |
-| PROT-02 | Phase 8 | Pending |
+| PROT-01 | Phase 8 | Complete |
+| PROT-02 | Phase 8 | Complete |
 | PROT-03 | Phase 8 | Pending |
 | PROT-04 | Phase 8 | Pending |
 | PROT-05 | Phase 8 | Pending |
 | PROT-06 | Phase 8 | Pending |
 | PARAM-01 | Phase 1 | Complete |
-| PARAM-02 | Phase 8 | Pending |
-| PARAM-03 | Phase 8 | Pending |
+| PARAM-02 | Phase 8 | Complete |
+| PARAM-03 | Phase 8 | Complete |
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 3 | Complete |
 | TEST-03 | Phase 5 | Complete |
