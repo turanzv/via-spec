@@ -130,8 +130,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — QueryCompressionKey/DecompressedQuery types, query_comp_setup, query_comp, query_decomp, decompose_index with roundtrip tests
-- [ ] 07-02-PLAN.md — resp_comp_setup, resp_comp, resp_comp_recover with roundtrip tests, re-exports, module documentation
+- [x] 07-01-PLAN.md — QueryCompressionKey/DecompressedQuery types, query_comp_setup, query_comp, query_decomp, decompose_index with roundtrip tests
+- [x] 07-02-PLAN.md — resp_comp_setup, resp_comp, resp_comp_recover with roundtrip tests, re-exports, module documentation
 
 ### Phase 8: VIA-C Protocol Integration
 **Goal**: The full VIA-C PIR protocol works end-to-end: Setup generates keys, Query compresses an index, Answer runs the 7-step server pipeline, and Recover returns the correct database record
@@ -143,11 +143,11 @@ Plans:
   3. The full roundtrip (Setup -> Query -> Answer -> Recover) returns the exact plaintext record at the queried index, for both toy and realistic parameter presets
   4. The 7-step Answer pipeline (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp) executes correctly as a sequential composition of primitives from Phases 1-7
   5. Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references) are present throughout the codebase
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [ ] 08-01-PLAN.md — PIR Protocol interfaces, PublicParams dataclass, TOY_PARAMS/REALISTIC_PARAMS presets, setup_db, module skeleton
+- [ ] 08-02-PLAN.md — Client (setup, query, recover), Server (setup_db, 7-step answer pipeline), end-to-end correctness tests, paper-to-code annotations
 
 ### Phase 9: Test Vectors, Demo, and Validation
 **Goal**: Cross-implementation test vectors with deterministic seeding enable any VIA-C implementation to validate correctness, and a demo script shows end-to-end usage
@@ -179,5 +179,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 5. Homomorphic Gates | 2/2 | Complete | 2026-03-10 |
 | 6. LWE-to-RLWE Conversion | 2/2 | Complete   | 2026-03-10 |
 | 7. Query and Response Compression | 2/2 | Complete   | 2026-03-10 |
-| 8. VIA-C Protocol Integration | 0/0 | Not started | - |
+| 8. VIA-C Protocol Integration | 0/2 | Planned | - |
 | 9. Test Vectors, Demo, and Validation | 0/0 | Not started | - |
