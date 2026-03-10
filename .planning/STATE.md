@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-03-10T22:01:50Z"
-last_activity: 2026-03-10 -- Completed 08-01 VIA-C protocol foundation
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-03-10T22:25:59Z"
+last_activity: 2026-03-10 -- Completed 08-02 VIA-C protocol implementation
 progress:
   total_phases: 9
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 17
-  completed_plans: 16
-  percent: 94
+  completed_plans: 17
+  percent: 100
 ---
 
 # Project State
@@ -26,18 +26,18 @@ See: .planning/PROJECT.md (updated 2026-03-08)
 ## Current Position
 
 Phase: 8 of 9 (VIA-C Protocol Integration)
-Plan: 1 of 2 in current phase (1 complete)
-Status: Plan 08-01 complete, ready for 08-02
-Last activity: 2026-03-10 -- Completed 08-01 VIA-C protocol foundation
+Plan: 2 of 2 in current phase (2 complete)
+Status: Phase 8 complete, ready for Phase 9
+Last activity: 2026-03-10 -- Completed 08-02 VIA-C protocol implementation
 
-Progress: [█████████░] 94% (Phase 8, Plan 1/2)
+Progress: [██████████] 100% (Phase 8, Plan 2/2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 16
-- Average duration: 5.1min
-- Total execution time: 1.4 hours
+- Total plans completed: 17
+- Average duration: 6.0min
+- Total execution time: 1.7 hours
 
 **By Phase:**
 
@@ -59,10 +59,11 @@ Progress: [█████████░] 94% (Phase 8, Plan 1/2)
 | 07 | P01 | 4min | 2 | 3 |
 | 07 | P02 | 5min | 2 | 4 |
 | 08 | P01 | 3min | 2 | 6 |
+| 08 | P02 | 20min | 2 | 5 |
 
 **Recent Trend:**
-- Last 5 plans: 12min, 4min, 5min, 3min
-- Trend: Stable
+- Last 5 plans: 4min, 5min, 3min, 20min
+- Trend: Plan 08-02 longer due to noise budget debugging and CRot fix
 
 *Updated after each plan completion*
 
@@ -115,6 +116,10 @@ Recent decisions affecting current work:
 - [Phase 08]: PublicParams includes ck_base/ck_depth for conversion key params separate from PIRParams
 - [Phase 08]: PIRClient and PIRServer are @runtime_checkable; marker protocols (PIRQuery, PIRAnswer, PIRPublicParams) are not
 - [Phase 08]: Client/Server stubs as None in __init__.py pending Plan 02 implementation
+- [Phase 08]: Negative CRot rotation: X^{-2^i} = -X^{n1-2^i} in negacyclic ring for correct slot extraction from interleaved embedding
+- [Phase 08]: Increased toy moduli q1=2^40, q2=2^32 with full gadget coverage (B^l >= q) for pipeline noise budget
+- [Phase 08]: Inline CRot in server.py (not using gates.crot) to implement negate-after-rotate for X^{-gamma}
+- [Phase 08]: Trivial RLWE ciphertext (0, Delta) as DMux root -- zero noise, valid under any key
 
 ### Pending Todos
 
@@ -126,6 +131,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T22:01:50Z
-Stopped at: Completed 08-01-PLAN.md
-Resume file: .planning/phases/08-via-c-protocol-integration/08-01-SUMMARY.md
+Last session: 2026-03-10T22:25:59Z
+Stopped at: Completed 08-02-PLAN.md
+Resume file: .planning/phases/08-via-c-protocol-integration/08-02-SUMMARY.md

@@ -65,10 +65,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **PROT-01**: PIR Protocol interfaces (PIRClient, PIRServer, PIRParams, PIRModule) as typing.Protocol classes
 - [x] **PROT-02**: Database encoding SetupDB: arrange N records as I x J matrix over R_{n1,p} using ring embedding
-- [ ] **PROT-03**: VIA-C Setup: generate keys (s, S1, S2), call QueryCompSetup + RespCompSetup, output (pp, qk)
-- [ ] **PROT-04**: VIA-C Query: decompose index into (alpha, beta, gamma), call QueryComp, output compressed LWE query
-- [ ] **PROT-05**: VIA-C Answer: 7-step pipeline (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp)
-- [ ] **PROT-06**: VIA-C Recover: call RespCompRecover to decrypt answer and extract plaintext record
+- [x] **PROT-03**: VIA-C Setup: generate keys (s, S1, S2), call QueryCompSetup + RespCompSetup, output (pp, qk)
+- [x] **PROT-04**: VIA-C Query: decompose index into (alpha, beta, gamma), call QueryComp, output compressed LWE query
+- [x] **PROT-05**: VIA-C Answer: 7-step pipeline (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp)
+- [x] **PROT-06**: VIA-C Recover: call RespCompRecover to decrypt answer and extract plaintext record
 
 ### Parameters
 
@@ -84,7 +84,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TEST-04**: Unit tests for LWE-to-RLWE conversion (MLWE-to-MLWE correctness, full conversion roundtrip)
 - [x] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
 - [x] **TEST-06**: Unit tests for response compression (RespComp -> RespCompRecover recovers plaintext)
-- [ ] **TEST-07**: End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover returns correct record)
+- [x] **TEST-07**: End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover returns correct record)
 - [ ] **TEST-08**: Cross-implementation test vectors with deterministic seeding (SHAKE-256 counter-mode PRG, fixed seeds, reproducible outputs)
 - [ ] **TEST-09**: Intermediate value test vectors at each Answer pipeline step (after DMux, ModSwitch, FirstDim, CMux, CRot, RespComp)
 
@@ -93,7 +93,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **DIAG-01**: Noise observability helper: measure_noise(ciphertext, secret_key) -> float for debugging
 - [ ] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
 - [ ] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
-- [ ] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
+- [x] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
 - [ ] **DIAG-05**: Module-level documentation: every package directory has a README.md describing the module's purpose, API surface, and usage examples; all public classes and functions have docstrings
 
 ## v2 Requirements
@@ -165,10 +165,10 @@ Deferred to future release. Tracked but not in current roadmap.
 | COMP-06 | Phase 7 | Complete |
 | PROT-01 | Phase 8 | Complete |
 | PROT-02 | Phase 8 | Complete |
-| PROT-03 | Phase 8 | Pending |
-| PROT-04 | Phase 8 | Pending |
-| PROT-05 | Phase 8 | Pending |
-| PROT-06 | Phase 8 | Pending |
+| PROT-03 | Phase 8 | Complete |
+| PROT-04 | Phase 8 | Complete |
+| PROT-05 | Phase 8 | Complete |
+| PROT-06 | Phase 8 | Complete |
 | PARAM-01 | Phase 1 | Complete |
 | PARAM-02 | Phase 8 | Complete |
 | PARAM-03 | Phase 8 | Complete |
@@ -178,13 +178,13 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-04 | Phase 6 | Complete |
 | TEST-05 | Phase 7 | Complete |
 | TEST-06 | Phase 7 | Complete |
-| TEST-07 | Phase 8 | Pending |
+| TEST-07 | Phase 8 | Complete |
 | TEST-08 | Phase 9 | Pending |
 | TEST-09 | Phase 9 | Pending |
 | DIAG-01 | Phase 3 | Complete |
 | DIAG-02 | Phase 9 | Pending |
 | DIAG-03 | Phase 9 | Pending |
-| DIAG-04 | Phase 8 | Pending |
+| DIAG-04 | Phase 8 | Complete |
 | DIAG-05 | All Phases | Pending |
 
 **Coverage:**
