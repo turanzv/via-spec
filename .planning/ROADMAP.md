@@ -67,11 +67,11 @@ Plans:
   3. Gadget product (plaintext x RLev -> RLWE) produces a ciphertext that decrypts to the product of the plaintext and the RLev's encrypted message
   4. External product (RGSW x RLWE -> RLWE) produces a ciphertext that decrypts to the product of the two encrypted messages
   5. Key switching via gadget product converts a ciphertext under one key to a valid ciphertext under another key, decrypting to the same plaintext
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md — Ciphertext types, discrete Gaussian sampling, encode/decode, encrypt/decrypt
+- [ ] 03-02-PLAN.md — RLev/RGSW encryption, gadget product, external product, key switching, noise measurement, re-exports, docs
 
 ### Phase 4: Modulus Switching and Ring Switching
 **Goal**: Ciphertexts can be rescaled between moduli and converted between polynomial rings of different dimensions while preserving the encrypted message
@@ -173,8 +173,8 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Ring Foundation | 3/3 | Complete | 2026-03-09 |
-| 2. Gadget Decomposition and Ring Geometry | 0/2 | Not started | - |
-| 3. RLWE Encryption and Ciphertext Operations | 0/0 | Not started | - |
+| 2. Gadget Decomposition and Ring Geometry | 2/2 | Complete | 2026-03-09 |
+| 3. RLWE Encryption and Ciphertext Operations | 0/2 | Not started | - |
 | 4. Modulus Switching and Ring Switching | 0/0 | Not started | - |
 | 5. Homomorphic Gates | 0/0 | Not started | - |
 | 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
