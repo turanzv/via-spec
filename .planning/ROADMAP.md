@@ -115,8 +115,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — MLWECiphertext/LWEToRLWEKey types, MLWE embedding, type conversions, LWE encrypt/decrypt helpers
-- [ ] 06-02-PLAN.md — Conv_d, LWE-to-RLWE cascade, key generation, re-exports, module documentation
+- [x] 06-01-PLAN.md — MLWECiphertext/LWEToRLWEKey types, MLWE embedding, type conversions, LWE encrypt/decrypt helpers
+- [x] 06-02-PLAN.md — Conv_d, LWE-to-RLWE cascade, key generation, re-exports, module documentation
 
 ### Phase 7: Query and Response Compression
 **Goal**: Query compression reduces client queries to O(log N) LWE ciphertexts, and response compression shrinks server answers via ring/modulus switching, with correct roundtrip recovery
@@ -127,11 +127,11 @@ Plans:
   2. QueryComp compresses an index into O(log N) LWE ciphertexts, and QueryDecomp on the server recovers RGSW ciphertexts that decrypt to the original control/select/rotation bits
   3. RespCompSetup generates a valid ring-switching key from S1 to S2
   4. RespComp compresses an answer ciphertext via ModSwitch + RingSwitch, and RespCompRecover on the client decrypts the compressed answer to recover the correct plaintext record
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md — QueryCompressionKey/DecompressedQuery types, query_comp_setup, query_comp, query_decomp, decompose_index with roundtrip tests
+- [ ] 07-02-PLAN.md — resp_comp_setup, resp_comp, resp_comp_recover with roundtrip tests, re-exports, module documentation
 
 ### Phase 8: VIA-C Protocol Integration
 **Goal**: The full VIA-C PIR protocol works end-to-end: Setup generates keys, Query compresses an index, Answer runs the 7-step server pipeline, and Recover returns the correct database record
@@ -178,6 +178,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 4. Modulus Switching and Ring Switching | 2/2 | Complete | 2026-03-09 |
 | 5. Homomorphic Gates | 2/2 | Complete | 2026-03-10 |
 | 6. LWE-to-RLWE Conversion | 2/2 | Complete   | 2026-03-10 |
-| 7. Query and Response Compression | 0/0 | Not started | - |
+| 7. Query and Response Compression | 0/2 | Planned | - |
 | 8. VIA-C Protocol Integration | 0/0 | Not started | - |
 | 9. Test Vectors, Demo, and Validation | 0/0 | Not started | - |
