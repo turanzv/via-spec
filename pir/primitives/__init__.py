@@ -29,9 +29,12 @@ from pir.primitives.gates import (
     rotate,
 )
 from pir.primitives.mlwe import (
+    conv_d,
     decrypt_lwe,
     embed_mlwe,
     encrypt_lwe,
+    gen_lwe_to_rlwe_key,
+    lwe_to_rlwe,
     mlwe_to_rlwe,
     rlwe_to_mlwe,
 )
@@ -81,6 +84,9 @@ __all__ = [
     "key_switch",
     "measure_noise",
     "embed_mlwe",
+    "conv_d",
+    "lwe_to_rlwe",
+    "gen_lwe_to_rlwe_key",
     "rlwe_to_mlwe",
     "mlwe_to_rlwe",
     "encrypt_lwe",

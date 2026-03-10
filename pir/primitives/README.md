@@ -188,7 +188,7 @@ mutation during homomorphic operations. Validation in `__post_init__` ensures
 ring parameter consistency.
 
 **Key classes:** `SecretKey`, `RLWECiphertext`, `RLevCiphertext`, `RGSWCiphertext`,
-`ModSwitchedCiphertext`, `RingSwitchKey`
+`ModSwitchedCiphertext`, `RingSwitchKey`, `MLWECiphertext`, `LWEToRLWEKey`
 
 **Public API:**
 - `SecretKey(poly)` -- Wraps a PolynomialRing for type safety
@@ -197,11 +197,15 @@ ring parameter consistency.
 - `RGSWCiphertext(neg_s_m, m)` -- Pair of RLev encrypting -S*M and M
 - `ModSwitchedCiphertext(mask, body)` -- Ciphertext with mask and body at potentially different moduli (validates degree equality only)
 - `RingSwitchKey(samples, source_degree, target_degree)` -- Tuple of RLev ciphertexts for ring dimension reduction (validates len(samples) == source_degree // target_degree)
+- `MLWECiphertext(masks, body)` -- Rank-m MLWE ciphertext with m mask polynomials and one body; rank/degree/modulus properties
+- `LWEToRLWEKey(step_keys, target_degree)` -- Key material for LWE-to-RLWE cascade with 2*(n-1) RLev step keys
 
 **Validation:**
 - `RLWECiphertext` validates that mask and body share the same degree and modulus
 - `ModSwitchedCiphertext` validates degree equality only (moduli may differ)
 - `RingSwitchKey` validates sample count matches dimension ratio d = source_degree // target_degree
+- `MLWECiphertext` validates non-empty masks and consistent degree/modulus across all masks and body
+- `LWEToRLWEKey` validates len(step_keys) == 2 * (target_degree - 1)
 - All types are frozen (immutable) -- assignment raises `FrozenInstanceError`
 - `RLevCiphertext.samples` uses tuple (not list) for deep immutability
 
@@ -382,6 +386,51 @@ ct1 = encrypt(encode(msg1, q, p), sk, DeterministicSampler(b"ct1"), n, q)
 # CMux selects ct1 (since bit=1)
 result = cmux(rgsw_bit, ct0, ct1, base, depth)
 assert decrypt(result, sk, q, p) == msg1
+```
+
+### mlwe.py - MLWE Operations and LWE-to-RLWE Conversion
+
+**Purpose:** MLWE ciphertext operations and LWE-to-RLWE conversion cascade.
+Implements VIA Section 4.1: MLWE embedding, single-step Conv_2 MLWE-to-MLWE
+conversion, the full iterative cascade from (n,1)-MLWE (LWE) to (1,n)-MLWE
+(RLWE), and the conversion key generation. Also provides type conversion
+helpers (RLWE/MLWE) and LWE encrypt/decrypt testing helpers.
+
+**Public API:**
+- `embed_mlwe(ct, d)` -- Embed (m,n)-MLWE into (m,nd)-MLWE via ring embedding iota_0
+- `conv_d(ct, step_keys, base, depth)` -- Single Conv_2 step: convert (2m,n)-MLWE to (m,2n)-MLWE via per-component key switching
+- `lwe_to_rlwe(ct, key, base, depth)` -- Full cascade: convert (n,1)-MLWE to (1,n)-MLWE through log2(n) Conv_2 steps
+- `gen_lwe_to_rlwe_key(sk_lwe, sk_rlwe, sampler, n, q, base, depth)` -- Generate 2*(n-1) RLev step keys for the cascade
+- `rlwe_to_mlwe(ct)` -- Convert RLWECiphertext to rank-1 MLWECiphertext
+- `mlwe_to_rlwe(ct)` -- Convert rank-1 MLWECiphertext to RLWECiphertext (asserts rank == 1)
+- `encrypt_lwe(message, secret_key, sampler, q, p)` -- Encrypt a scalar as (n,1)-MLWE (testing helper)
+- `decrypt_lwe(ct, secret_key, q, p)` -- Decrypt (n,1)-MLWE to scalar (testing helper)
+
+**Usage example:**
+```python
+from pir.primitives.rlwe import keygen, decrypt
+from pir.primitives.sampling import DeterministicSampler
+from pir.primitives.mlwe import (
+    encrypt_lwe, gen_lwe_to_rlwe_key, lwe_to_rlwe, mlwe_to_rlwe,
+)
+
+n, q, p = 8, 65537, 16
+base, depth = 8, 6
+
+# Generate secret key
+sk = keygen(DeterministicSampler(b"key"), n, q, "ternary")
+
+# Encrypt a scalar message as LWE
+ct_lwe = encrypt_lwe(7, sk, DeterministicSampler(b"enc"), q, p)
+
+# Generate conversion key and convert to RLWE
+lwe_key = gen_lwe_to_rlwe_key(sk, sk, DeterministicSampler(b"keygen"), n, q, base, depth)
+ct_mlwe = lwe_to_rlwe(ct_lwe, lwe_key, base, depth)
+ct_rlwe = mlwe_to_rlwe(ct_mlwe)
+
+# Decrypt: coefficient 0 recovers the original scalar
+decrypted = decrypt(ct_rlwe, sk, q, p)
+assert decrypted.coefficients[0] == 7
 ```
 
 ## Protocol Interface
