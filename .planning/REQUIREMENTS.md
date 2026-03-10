@@ -32,7 +32,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Modulus and Ring Operations
 
-- [ ] **OPS-01**: Modulus switching: rescale ciphertext from (q_src) to (q_dst) with correct rounding
+- [x] **OPS-01**: Modulus switching: rescale ciphertext from (q_src) to (q_dst) with correct rounding
 - [ ] **OPS-02**: Ring switching: convert RLWE ciphertext from R_{n1} to R_{n2} using ring-switching key and projection
 - [ ] **OPS-03**: Ring-switching key generation (GenRsk: RLev encryptions for gadget-based switching)
 
@@ -144,7 +144,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | ENC-08 | Phase 3 | Complete |
 | ENC-09 | Phase 3 | Complete |
 | ENC-10 | Phase 3 | Complete |
-| OPS-01 | Phase 4 | Pending |
+| OPS-01 | Phase 4 | Complete |
 | OPS-02 | Phase 4 | Pending |
 | OPS-03 | Phase 4 | Pending |
 | GATE-01 | Phase 5 | Pending |

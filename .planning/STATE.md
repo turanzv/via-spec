@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 4 context gathered
-last_updated: "2026-03-10T01:09:44.600Z"
-last_activity: 2026-03-10 -- Completed 03-02 RLev/RGSW, gadget product, external product, key switch, noise
+status: in-progress
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-03-10T04:56:02.000Z"
+last_activity: 2026-03-10 -- Completed 04-01 modulus switching with ModSwitchedCiphertext and RingSwitchKey types
 progress:
   total_phases: 9
   completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_plans: 9
+  completed_plans: 8
+  percent: 89
 ---
 
 # Project State
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 3 complete. Next: Phase 4 Modulus and Ring Switching
+**Current focus:** Phase 4 Modulus and Ring Switching -- Plan 1 complete, Plan 2 next
 
 ## Current Position
 
-Phase: 3 of 9 (RLWE Encryption and Ciphertext Operations) -- COMPLETE
-Plan: 2 of 2 in current phase (all plans complete)
-Status: Phase 3 complete, ready for Phase 4
-Last activity: 2026-03-10 -- Completed 03-02 RLev/RGSW, gadget product, external product, key switch, noise
+Phase: 4 of 9 (Modulus Switching and Ring Switching) -- IN PROGRESS
+Plan: 1 of 2 in current phase (04-01 complete)
+Status: Plan 04-01 complete, ready for 04-02
+Last activity: 2026-03-10 -- Completed 04-01 modulus switching with ModSwitchedCiphertext and RingSwitchKey types
 
-Progress: [██████████] 100%
+Progress: [████████░░] 89%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4.4min
-- Total execution time: 0.5 hours
+- Total execution time: 0.6 hours
 
 **By Phase:**
 
@@ -50,9 +50,10 @@ Progress: [██████████] 100%
 | 02 | P02 | 5min | 3 | 4 |
 | 03 | P01 | 3min | 2 | 4 |
 | 03 | P02 | 5min | 2 | 4 |
+| 04 | P01 | 4min | 1 | 3 |
 
 **Recent Trend:**
-- Last 5 plans: 7min, 5min, 3min, 5min
+- Last 5 plans: 5min, 3min, 5min, 4min
 - Trend: Stable
 
 *Updated after each plan completion*
@@ -85,6 +86,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Key switch needs base=8/depth=6 for p=16 noise budget (base=4/depth=3 insufficient with ternary keys)
 - [Phase 03]: measure_noise returns raw B-A*S log2 (includes Delta*M), standard FHE debugging convention
 - [Phase 03]: Gadget product tests use p=2 for larger noise tolerance; key switch tests use p=16 with higher gadget depth
+- [Phase 04]: Center key coefficients before modulus reduction: [0,q) representation must be centered to (-q/2,q/2] before reducing mod new modulus
+- [Phase 04]: Integer-only nearest-integer rounding for modswitch: (c * q_dst + q_src // 2) // q_src
 
 ### Pending Todos
 
@@ -96,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-10T01:09:44.592Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-modulus-switching-and-ring-switching/04-CONTEXT.md
+Last session: 2026-03-10T04:56:02.000Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-modulus-switching-and-ring-switching/04-01-SUMMARY.md

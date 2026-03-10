@@ -175,7 +175,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 1. Ring Foundation | 3/3 | Complete | 2026-03-09 |
 | 2. Gadget Decomposition and Ring Geometry | 2/2 | Complete | 2026-03-09 |
 | 3. RLWE Encryption and Ciphertext Operations | 0/2 | Not started | - |
-| 4. Modulus Switching and Ring Switching | 0/2 | Not started | - |
+| 4. Modulus Switching and Ring Switching | 1/2 | In Progress|  |
 | 5. Homomorphic Gates | 0/0 | Not started | - |
 | 6. LWE-to-RLWE Conversion | 0/0 | Not started | - |
 | 7. Query and Response Compression | 0/0 | Not started | - |
