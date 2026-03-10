@@ -2,7 +2,7 @@
 
 Implements: VIA Section 2.2, ciphertext types.
 
-Provides eight frozen dataclass types:
+Provides ten frozen dataclass types:
 - SecretKey: wraps a PolynomialRing for type safety
 - RLWECiphertext: (mask, body) pair with validation
 - RLevCiphertext: tuple of RLWE ciphertexts at gadget-scaled messages
@@ -11,6 +11,8 @@ Provides eight frozen dataclass types:
 - RingSwitchKey: tuple of RLev ciphertexts for ring dimension reduction
 - MLWECiphertext: (masks, body) for rank-m MLWE ciphertexts
 - LWEToRLWEKey: step keys for LWE-to-RLWE conversion cascade
+- QueryCompressionKey: LWE-to-RLWE key + RLWE-to-RGSW conversion key
+- DecompressedQuery: RGSW ciphertexts grouped by purpose (dmux, cmux, crot)
 
 All types are immutable (frozen=True) to prevent accidental ciphertext
 mutation during homomorphic operations.
@@ -269,3 +271,40 @@ class LWEToRLWEKey:
                 f"(2 * ({self.target_degree} - 1)), "
                 f"got {len(self.step_keys)}"
             )
+
+
+@dataclass(frozen=True)
+class QueryCompressionKey:
+    """Key material for query decompression.
+
+    Bundles the LWE-to-RLWE conversion key and the RLWE-to-RGSW
+    conversion key (RLev encryption of S^2) needed by the server to
+    decompress compressed LWE queries into RGSW ciphertexts.
+
+    Args:
+        lwe_to_rlwe_key: Step keys for LWE-to-RLWE cascade.
+        rlwe_to_rgsw_key: RLev_S(S^2) for RLWE-to-RGSW conversion.
+    """
+
+    lwe_to_rlwe_key: LWEToRLWEKey
+    rlwe_to_rgsw_key: RLevCiphertext
+
+
+@dataclass(frozen=True)
+class DecompressedQuery:
+    """Decompressed query: RGSW ciphertexts grouped by purpose in the Answer pipeline.
+
+    After query decompression, the compressed LWE query is converted
+    into RGSW ciphertexts that control the DMux tree (row selection),
+    CMux tree (column selection), and CRot (rotation) stages of the
+    VIA Answer pipeline.
+
+    Args:
+        dmux_bits: RGSW ciphertexts for DMux control (log I bits).
+        cmux_bits: RGSW ciphertexts for CMux selection (log J bits).
+        crot_bits: RGSW ciphertexts for CRot rotation (log(n1/n2) bits).
+    """
+
+    dmux_bits: tuple[RGSWCiphertext, ...]
+    cmux_bits: tuple[RGSWCiphertext, ...]
+    crot_bits: tuple[RGSWCiphertext, ...]
