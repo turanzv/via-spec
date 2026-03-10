@@ -2,11 +2,13 @@
 
 Implements: VIA Section 2.2, ciphertext types.
 
-Provides four frozen dataclass types:
+Provides six frozen dataclass types:
 - SecretKey: wraps a PolynomialRing for type safety
 - RLWECiphertext: (mask, body) pair with validation
 - RLevCiphertext: tuple of RLWE ciphertexts at gadget-scaled messages
 - RGSWCiphertext: pair of RLev components for homomorphic multiplication
+- ModSwitchedCiphertext: (mask, body) with potentially different moduli
+- RingSwitchKey: tuple of RLev ciphertexts for ring dimension reduction
 
 All types are immutable (frozen=True) to prevent accidental ciphertext
 mutation during homomorphic operations.
@@ -112,3 +114,65 @@ class RGSWCiphertext:
 
     neg_s_m: RLevCiphertext
     m: RLevCiphertext
+
+
+@dataclass(frozen=True)
+class ModSwitchedCiphertext:
+    """Ciphertext with mask and body at potentially different moduli.
+
+    Transient intermediate produced by asymmetric modulus switching,
+    consumed by ring_switch. The mask and body may have different
+    moduli (mask at q_dst, body at q_dst_body).
+
+    Unlike RLWECiphertext, this type does NOT validate modulus equality --
+    that is the entire point. It only validates degree equality.
+
+    Args:
+        mask: The mask polynomial (at one modulus).
+        body: The body polynomial (at potentially different modulus).
+
+    Raises:
+        ValueError: If mask and body have different degree.
+    """
+
+    mask: PolynomialRing
+    body: PolynomialRing
+
+    def __post_init__(self) -> None:
+        """Validate that mask and body have compatible degree."""
+        if self.mask.degree != self.body.degree:
+            raise ValueError(
+                f"mask and body must have same degree: "
+                f"{self.mask.degree} != {self.body.degree}"
+            )
+        # Note: moduli may differ (that's the point of this type)
+
+
+@dataclass(frozen=True)
+class RingSwitchKey:
+    """Ring-switching key: tuple of RLev ciphertexts for dimension reduction.
+
+    Contains d = source_degree // target_degree RLev ciphertexts,
+    where the j-th sample encrypts pi_j(S1) under key S2.
+
+    Args:
+        samples: Tuple of RLev ciphertexts, one per projection slot.
+        source_degree: Ring degree n1 of the source ciphertext.
+        target_degree: Ring degree n2 of the target ciphertext.
+
+    Raises:
+        ValueError: If len(samples) != source_degree // target_degree.
+    """
+
+    samples: tuple[RLevCiphertext, ...]
+    source_degree: int
+    target_degree: int
+
+    def __post_init__(self) -> None:
+        """Validate sample count matches dimension ratio."""
+        expected = self.source_degree // self.target_degree
+        if len(self.samples) != expected:
+            raise ValueError(
+                f"Expected {expected} samples (d = {self.source_degree} // "
+                f"{self.target_degree}), got {len(self.samples)}"
+            )

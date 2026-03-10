@@ -85,10 +85,17 @@ class TestModSwitch:
         # Modulus switch to q_dst
         ct_switched = mod_switch(ct, q_dst)
 
-        # Decrypt at q_dst with key reduced to q_dst
+        # Decrypt at q_dst with key reduced to q_dst.
+        # Key coefficients must be centered before reducing to new modulus:
+        # a coefficient c in [0, q_src) represents c if c <= q_src//2,
+        # or c - q_src if c > q_src//2.
+        sk_coeffs_centered = [
+            c if c <= q_src // 2 else c - q_src
+            for c in sk_src.poly.coefficients
+        ]
         sk_dst = SecretKey(
             poly=PolynomialRing.from_coefficients(
-                sk_src.poly.coefficients, n, q_dst
+                sk_coeffs_centered, n, q_dst
             )
         )
         decrypted = decrypt(ct_switched, sk_dst, q_dst, p)
@@ -110,10 +117,14 @@ class TestModSwitch:
         # Modulus switch
         ct_switched = mod_switch(ct, q_dst)
 
-        # Decrypt
+        # Decrypt with centered key coefficients
+        sk_coeffs_centered = [
+            c if c <= q_src // 2 else c - q_src
+            for c in sk_src.poly.coefficients
+        ]
         sk_dst = SecretKey(
             poly=PolynomialRing.from_coefficients(
-                sk_src.poly.coefficients, n, q_dst
+                sk_coeffs_centered, n, q_dst
             )
         )
         decrypted = decrypt(ct_switched, sk_dst, q_dst, p)
