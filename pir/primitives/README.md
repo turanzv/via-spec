@@ -6,8 +6,10 @@ Foundational building blocks for the VIA-C PIR reference specification.
 Contains polynomial ring arithmetic over R_{n,q} = Z_q[X]/(X^n + 1),
 immutable protocol parameters, a deterministic SHAKE-256 sampler for
 cross-language reproducible random generation, approximate gadget
-decomposition for homomorphic multiplication, and ring embedding/projection
-operations for mapping polynomials between rings of different dimensions.
+decomposition for homomorphic multiplication, ring embedding/projection
+operations for mapping polynomials between rings of different dimensions,
+immutable ciphertext types (RLWE, RLev, RGSW), and RLWE encryption
+operations including homomorphic multiplication via external product.
 
 ## Modules
 
@@ -171,6 +173,89 @@ packed = embed([f0, f1, f2, f3], target_n=16)
 # Extract back: roundtrip recovers original elements
 recovered = project(packed, target_n=4)
 assert recovered == [f0, f1, f2, f3]
+```
+
+### ciphertext.py - Ciphertext Types
+
+**Purpose:** Immutable ciphertext type hierarchy for RLWE-based FHE. All types
+are frozen dataclasses (`@dataclass(frozen=True)`) to prevent accidental
+mutation during homomorphic operations. Validation in `__post_init__` ensures
+ring parameter consistency.
+
+**Key classes:** `SecretKey`, `RLWECiphertext`, `RLevCiphertext`, `RGSWCiphertext`
+
+**Public API:**
+- `SecretKey(poly)` -- Wraps a PolynomialRing for type safety
+- `RLWECiphertext(mask, body)` -- RLWE ciphertext (A, B=A*S+E+Delta*M) with degree/modulus properties
+- `RLevCiphertext(samples)` -- Tuple of RLWE ciphertexts at gadget-scaled messages, with depth property
+- `RGSWCiphertext(neg_s_m, m)` -- Pair of RLev encrypting -S*M and M
+
+**Validation:**
+- `RLWECiphertext` validates that mask and body share the same degree and modulus
+- All types are frozen (immutable) -- assignment raises `FrozenInstanceError`
+- `RLevCiphertext.samples` uses tuple (not list) for deep immutability
+
+**Usage example:**
+```python
+from pir.primitives.ciphertext import SecretKey, RLWECiphertext
+from pir.primitives.ring import PolynomialRing
+
+# Wrap a polynomial as a secret key
+poly = PolynomialRing.from_coefficients([1, 0, 1, 0], n=4, q=17)
+sk = SecretKey(poly=poly)
+
+# Create an RLWE ciphertext
+mask = PolynomialRing.from_coefficients([3, 7, 2, 5], n=4, q=17)
+body = PolynomialRing.from_coefficients([8, 1, 14, 9], n=4, q=17)
+ct = RLWECiphertext(mask=mask, body=body)
+print(ct.degree)   # 4
+print(ct.modulus)   # 17
+```
+
+### rlwe.py - RLWE Encryption Operations
+
+**Purpose:** Standalone functions for RLWE encryption, decryption, and
+homomorphic operations. Implements VIA Section 2.2 RLWE encryption scheme
+including RLev/RGSW encryption, gadget product, external product, key
+switching, and noise measurement. All operations use integer-only arithmetic
+except `measure_noise` (returns float) and discrete Gaussian sampling.
+
+**Public API:**
+- `keygen(sampler, n, q, distribution, **kwargs)` -- Generate secret key from ternary/gaussian/uniform_bounded distribution
+- `encode(message, q, p)` -- Scale plaintext by Delta=ceil(q/p) into R_{n,q}
+- `decode(noisy_message, q, p)` -- Recover plaintext in R_{n,p} from noisy encoded message
+- `encrypt(encoded_message, secret_key, sampler, n, q)` -- Encrypt to RLWE ciphertext (A, A*S+E+M)
+- `decrypt(ciphertext, secret_key, q, p)` -- Decrypt RLWE ciphertext to plaintext
+- `encrypt_rlev(message, secret_key, sampler, n, q, base, depth)` -- Encrypt as RLev (tuple of RLWE at gadget-scaled messages)
+- `encrypt_rgsw(message, secret_key, sampler, n, q, base, depth)` -- Encrypt as RGSW (pair of RLev: -S*M and M)
+- `gadget_product(plaintext, rlev, base, depth)` -- Plaintext x RLev -> RLWE via gadget decomposition
+- `external_product(rgsw, rlwe, base, depth)` -- RGSW x RLWE -> RLWE (homomorphic multiplication)
+- `key_switch(ciphertext, ksk, base, depth)` -- Convert ciphertext from key S to key S'
+- `measure_noise(ciphertext, secret_key)` -- Log2 of max coefficient noise for debugging
+
+**Usage example:**
+```python
+from pir.primitives.ring import PolynomialRing
+from pir.primitives.sampling import DeterministicSampler
+from pir.primitives.rlwe import keygen, encode, decode, encrypt, decrypt
+from pir.primitives.rlwe import encrypt_rgsw, external_product, measure_noise
+
+# Basic encrypt-decrypt roundtrip
+n, q, p = 64, 65537, 16
+sk = keygen(DeterministicSampler(b"key"), n, q, "ternary")
+msg = PolynomialRing.from_coefficients([1, 2, 3] + [0] * 61, n, p)
+ct = encrypt(encode(msg, q, p), sk, DeterministicSampler(b"enc"), n, q)
+assert decrypt(ct, sk, q, p) == msg
+
+# External product (homomorphic multiplication)
+base, depth = 4, 3
+bit = PolynomialRing.from_coefficients([1] + [0] * 63, n, q)
+rgsw = encrypt_rgsw(bit, sk, DeterministicSampler(b"rgsw"), n, q, base, depth)
+result = external_product(rgsw, ct, base, depth)  # RGSW(1) * RLWE(M) = RLWE(M)
+assert decrypt(result, sk, q, p) == msg
+
+# Noise measurement for debugging
+print(f"Noise: {measure_noise(ct, sk):.1f} bits")  # Small for fresh ciphertext
 ```
 
 ## Protocol Interface

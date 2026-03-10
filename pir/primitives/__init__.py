@@ -3,16 +3,39 @@
 Re-exports core primitives for convenience.
 """
 
+from pir.primitives.ciphertext import (
+    RGSWCiphertext,
+    RLevCiphertext,
+    RLWECiphertext,
+    SecretKey,
+)
 from pir.primitives.gadget import gadget_decompose, gadget_vector, reconstruct
 from pir.primitives.params import PIRParams
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.ring_ops import embed, embed_at, project, project_at
+from pir.primitives.rlwe import (
+    decode,
+    decrypt,
+    encode,
+    encrypt,
+    encrypt_rlev,
+    encrypt_rgsw,
+    external_product,
+    gadget_product,
+    key_switch,
+    keygen,
+    measure_noise,
+)
 from pir.primitives.sampling import DeterministicSampler
 
 __all__ = [
     "PIRParams",
     "PolynomialRing",
     "DeterministicSampler",
+    "SecretKey",
+    "RLWECiphertext",
+    "RLevCiphertext",
+    "RGSWCiphertext",
     "gadget_decompose",
     "gadget_vector",
     "reconstruct",
@@ -20,4 +43,15 @@ __all__ = [
     "embed_at",
     "project",
     "project_at",
+    "keygen",
+    "encode",
+    "decode",
+    "encrypt",
+    "decrypt",
+    "encrypt_rlev",
+    "encrypt_rgsw",
+    "gadget_product",
+    "external_product",
+    "key_switch",
+    "measure_noise",
 ]
