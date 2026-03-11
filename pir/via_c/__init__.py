@@ -24,6 +24,11 @@ from pir.via_c.params import (
     setup_db,
 )
 from pir.via_c.server import Server
+from pir.via_c.sizes import (
+    answer_size_bits,
+    public_param_size_bits,
+    query_size_bits,
+)
 
 __all__ = [
     "Client",
@@ -43,4 +48,7 @@ __all__ = [
     "REALISTIC_CK_DEPTH",
     "create_params",
     "setup_db",
+    "query_size_bits",
+    "answer_size_bits",
+    "public_param_size_bits",
 ]
