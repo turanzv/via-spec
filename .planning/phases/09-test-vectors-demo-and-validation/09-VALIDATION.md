@@ -38,10 +38,10 @@ created: 2026-03-11
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 09-01-01 | 01 | 1 | TEST-08 | unit | `python3 -m pytest tests/via_c/test_vectors.py::TestE2ERoundtripVectors -x` | ❌ W0 | ⬜ pending |
-| 09-01-02 | 01 | 1 | TEST-09 | unit | `python3 -m pytest tests/via_c/test_vectors.py::TestPipelineStepVectors -x` | ❌ W0 | ⬜ pending |
-| 09-02-01 | 02 | 1 | DIAG-02 | unit | `python3 -m pytest tests/via_c/test_vectors.py::TestCommunicationSizes -x` | ❌ W0 | ⬜ pending |
-| 09-02-02 | 02 | 1 | DIAG-03 | smoke | `python3 demo.py --queries 1` | ❌ W0 | ⬜ pending |
+| 09-01-01 | 01 | 1 | DIAG-02 | unit | `python3 -m pytest tests/via_c/test_sizes.py -x -v` | ❌ W0 | ⬜ pending |
+| 09-01-02 | 01 | 1 | DIAG-03 | smoke | `python3 demo.py --queries 1` | ❌ W0 | ⬜ pending |
+| 09-02-01 | 02 | 1 | TEST-08 | unit | `python3 -m pytest tests/via_c/test_vectors.py::TestE2ERoundtripVectors -x` | ❌ W0 | ⬜ pending |
+| 09-02-02 | 02 | 1 | TEST-09 | unit | `python3 -m pytest tests/via_c/test_vectors.py::TestPipelineStepVectors -x` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
