@@ -46,6 +46,7 @@ from pir.via_c.sizes import (
     answer_size_bits,
     public_param_size_bits,
     query_size_bits,
+    query_size_bits_uncompressed,
 )
 
 
@@ -332,16 +333,21 @@ def run_demo(realistic: bool, verbose: bool, num_queries: int) -> None:
 
     # Communication sizes section
     q_size = query_size_bits(params, I, J)
+    q_size_raw = query_size_bits_uncompressed(params, I, J)
     a_size = answer_size_bits(params)
     pp_size = public_param_size_bits(params, ck_base, ck_depth)
 
     print("Communication Sizes")
     print("-" * 40)
-    print(f"  Query:         {format_bytes(q_size['total_bits']):>10s}"
-          f"  ({q_size['num_lwe_ciphertexts']} LWE ciphertexts)")
-    print(f"  Answer:        {format_bytes(a_size['total_bits']):>10s}"
+    print(f"  Query (compressed):   {format_bytes(q_size['total_bits']):>10s}"
+          f"  ({q_size['num_lwe_ciphertexts']}"
+          f" body scalars + PRG seed)")
+    print(f"  Query (uncompressed): {format_bytes(q_size_raw['total_bits']):>10s}"
+          f"  ({q_size_raw['num_lwe_ciphertexts']}"
+          f" full LWE ciphertexts)")
+    print(f"  Answer:               {format_bytes(a_size['total_bits']):>10s}"
           f"  (1 RLWE in R_{{{params.n2},{params.q3}}})")
-    print(f"  Public Params: {format_bytes(pp_size['total_bits']):>10s}")
+    print(f"  Public Params:        {format_bytes(pp_size['total_bits']):>10s}")
     print(f"    LWE-to-RLWE key:  "
           f"{format_bytes(pp_size['lwe_to_rlwe_key_bits']):>10s}")
     print(f"    RLWE-to-RGSW key: "
