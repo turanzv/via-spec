@@ -1,9 +1,9 @@
 ---
-status: complete
+status: resolved
 phase: 09-test-vectors-demo-and-validation
 source: 09-01-SUMMARY.md, 09-02-SUMMARY.md
 started: 2026-03-11T10:15:00Z
-updated: 2026-03-11T10:30:00Z
+updated: 2026-03-11T12:00:00Z
 ---
 
 ## Current Test
@@ -56,10 +56,20 @@ skipped: 3
 ## Gaps
 
 - truth: "Communication sizes reported by demo and sizes.py match VIA-C paper Table 1 figures"
-  status: failed
+  status: resolved
   reason: "User reported: Query size of 26 KiB for toy instance doesn't match VIA-C paper Table 1 (0.659 KB for 32 GB). sizes.py computes uncompressed query size (full LWE ciphertexts with n1 mask scalars) instead of VIA-C compressed query size (PRG seed + body scalars only). Paper uses PRG seed compression (Section 5.1) to replace random mask components. User suggests showing both compressed and uncompressed sizes for verbosity."
   severity: major
   test: 2
-  artifacts: []
-  missing: []
-  debug_session: ""
+  root_cause: "query_size_bits() line 105 uses (n1+1)*q1.bit_length() per LWE ciphertext (full uncompressed size). VIA-C PRG compression replaces all n1 mask scalars with a single PRG seed, so correct formula is: security_param + num_lwe * q1.bit_length(). Overestimates by factor of ~(n1+1). query_comp() already uses DeterministicSampler (SHAKE-256 PRG) for masks, confirming PRG compression is architecturally supported."
+  artifacts:
+    - path: "pir/via_c/sizes.py"
+      issue: "Line 105: bits_per_lwe = (params.n1 + 1) * params.q1.bit_length() includes mask scalars that are PRG-compressed away"
+    - path: "tests/via_c/test_sizes.py"
+      issue: "Lines 86-89: Tests encode the wrong (uncompressed) formula"
+    - path: "demo.py"
+      issue: "Lines 334-341: Should show both compressed and uncompressed sizes"
+  missing:
+    - "Add compressed query size computation: prg_seed_bits + num_lwe * q1.bit_length()"
+    - "Provide both compressed and uncompressed size functions"
+    - "Update demo to display both compressed (wire) and uncompressed (server-side) sizes"
+  debug_session: ".planning/debug/communication-size-mismatch.md"
