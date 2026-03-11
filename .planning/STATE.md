@@ -61,10 +61,11 @@ Progress: [██████████] 100% (Phase 9, Plan 2/2)
 | 08 | P01 | 3min | 2 | 6 |
 | 08 | P02 | 20min | 2 | 5 |
 | 09 | P01 | 6min | 2 | 4 |
+| 09 | P02 | 7min | 2 | 3 |
 
 **Recent Trend:**
-- Last 5 plans: 5min, 3min, 20min, 6min
-- Trend: Plan 09-01 straightforward (size formulas + demo script)
+- Last 5 plans: 3min, 20min, 6min, 7min
+- Trend: All plans complete. Final plan generated test vectors with deterministic seeding
 
 *Updated after each plan completion*
 
@@ -123,6 +124,9 @@ Recent decisions affecting current work:
 - [Phase 08]: Trivial RLWE ciphertext (0, Delta) as DMux root -- zero noise, valid under any key
 - [Phase 09]: int.bit_length() for modulus bit width instead of math.log2 (exact integer, no float precision issues with large moduli)
 - [Phase 09]: Verbose mode re-implements Answer pipeline inline with per-step timing (keeps production Server.answer clean)
+- [Phase 09]: Separate seeds for pipeline vectors vs e2e vectors for full independence
+- [Phase 09]: QueryDecomp bits recorded from index decomposition rather than RGSW decryption (per research pitfall 5)
+- [Phase 09]: Standalone _run_pipeline_with_intermediates mirrors server.answer without modifying production code
 
 ### Pending Todos
 
@@ -134,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T10:01:34Z
-Stopped at: Completed 09-01-PLAN.md
-Resume file: .planning/phases/09-test-vectors-demo-and-validation/09-02-PLAN.md
+Last session: 2026-03-11T10:02:41Z
+Stopped at: Completed 09-02-PLAN.md (all plans done, v1.0 milestone complete)
+Resume file: .planning/phases/09-test-vectors-demo-and-validation/09-02-SUMMARY.md

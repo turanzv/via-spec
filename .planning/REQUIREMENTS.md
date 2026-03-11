@@ -85,8 +85,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TEST-05**: Unit tests for query compression (QueryComp -> QueryDecomp recovers RGSW ciphertexts)
 - [x] **TEST-06**: Unit tests for response compression (RespComp -> RespCompRecover recovers plaintext)
 - [x] **TEST-07**: End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover returns correct record)
-- [ ] **TEST-08**: Cross-implementation test vectors with deterministic seeding (SHAKE-256 counter-mode PRG, fixed seeds, reproducible outputs)
-- [ ] **TEST-09**: Intermediate value test vectors at each Answer pipeline step (after DMux, ModSwitch, FirstDim, CMux, CRot, RespComp)
+- [x] **TEST-08**: Cross-implementation test vectors with deterministic seeding (SHAKE-256 counter-mode PRG, fixed seeds, reproducible outputs)
+- [x] **TEST-09**: Intermediate value test vectors at each Answer pipeline step (after DMux, ModSwitch, FirstDim, CMux, CRot, RespComp)
 
 ### Diagnostics and Documentation
 
@@ -179,8 +179,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-05 | Phase 7 | Complete |
 | TEST-06 | Phase 7 | Complete |
 | TEST-07 | Phase 8 | Complete |
-| TEST-08 | Phase 9 | Pending |
-| TEST-09 | Phase 9 | Pending |
+| TEST-08 | Phase 9 | Complete |
+| TEST-09 | Phase 9 | Complete |
 | DIAG-01 | Phase 3 | Complete |
 | DIAG-02 | Phase 9 | Complete |
 | DIAG-03 | Phase 9 | Complete |

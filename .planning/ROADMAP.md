@@ -21,8 +21,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Homomorphic Gates** - CMux, DMux, recursive tree variants, controlled rotation, RLWE-to-RGSW conversion
 - [x] **Phase 6: LWE-to-RLWE Conversion** - MLWE ciphertext type, MLWE-to-MLWE conversion, full LWE-to-RLWE cascade (completed 2026-03-10)
 - [x] **Phase 7: Query and Response Compression** - Query compression setup/compress/decompress, response compression setup/compress/recover (completed 2026-03-10)
-- [ ] **Phase 8: VIA-C Protocol Integration** - PIR Protocol interfaces, database encoding, Setup/Query/Answer/Recover, parameter presets
-- [ ] **Phase 9: Test Vectors, Demo, and Validation** - Cross-implementation test vectors, intermediate value vectors, demo script, communication size reporting
+- [x] **Phase 8: VIA-C Protocol Integration** - PIR Protocol interfaces, database encoding, Setup/Query/Answer/Recover, parameter presets (completed 2026-03-10)
+- [x] **Phase 9: Test Vectors, Demo, and Validation** - Cross-implementation test vectors, intermediate value vectors, demo script, communication size reporting (completed 2026-03-11)
 
 ## Phase Details
 
@@ -146,8 +146,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 08-01-PLAN.md — PIR Protocol interfaces, PublicParams dataclass, TOY_PARAMS/REALISTIC_PARAMS presets, setup_db, module skeleton
-- [ ] 08-02-PLAN.md — Client (setup, query, recover), Server (setup_db, 7-step answer pipeline), end-to-end correctness tests, paper-to-code annotations
+- [x] 08-01-PLAN.md — PIR Protocol interfaces, PublicParams dataclass, TOY_PARAMS/REALISTIC_PARAMS presets, setup_db, module skeleton
+- [x] 08-02-PLAN.md — Client (setup, query, recover), Server (setup_db, 7-step answer pipeline), end-to-end correctness tests, paper-to-code annotations
 
 ### Phase 9: Test Vectors, Demo, and Validation
 **Goal**: Cross-implementation test vectors with deterministic seeding enable any VIA-C implementation to validate correctness, and a demo script shows end-to-end usage
@@ -162,8 +162,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 09-01-PLAN.md — Communication size computation module (sizes.py), demo script with timing and sizes
-- [ ] 09-02-PLAN.md — E2e roundtrip test vectors (JSON), pipeline intermediate value vectors (JSON), validation tests
+- [x] 09-01-PLAN.md — Communication size computation module (sizes.py), demo script with timing and sizes
+- [x] 09-02-PLAN.md — E2e roundtrip test vectors (JSON), pipeline intermediate value vectors (JSON), validation tests
 
 ## Progress
 
@@ -179,5 +179,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 5. Homomorphic Gates | 2/2 | Complete | 2026-03-10 |
 | 6. LWE-to-RLWE Conversion | 2/2 | Complete   | 2026-03-10 |
 | 7. Query and Response Compression | 2/2 | Complete   | 2026-03-10 |
-| 8. VIA-C Protocol Integration | 0/2 | Planned | - |
-| 9. Test Vectors, Demo, and Validation | 0/2 | Planned | - |
+| 8. VIA-C Protocol Integration | 2/2 | Complete | 2026-03-10 |
+| 9. Test Vectors, Demo, and Validation | 2/2 | Complete | 2026-03-11 |
