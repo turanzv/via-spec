@@ -27,11 +27,12 @@ from pir.via_c.sizes import (
     answer_size_bits,
     public_param_size_bits,
     query_size_bits,
+    query_size_bits_uncompressed,
 )
 
 
 class TestQuerySizeBits:
-    """Tests for query_size_bits function."""
+    """Tests for query_size_bits function (compressed, PRG seed formula)."""
 
     def test_returns_dict_with_required_keys(self) -> None:
         """query_size_bits returns dict with all expected keys."""
@@ -40,7 +41,8 @@ class TestQuerySizeBits:
             "total_bits",
             "total_bytes",
             "num_lwe_ciphertexts",
-            "bits_per_lwe",
+            "bits_per_body_scalar",
+            "prg_seed_bits",
             "num_dmux_bits",
             "num_cmux_bits",
             "num_crot_bits",
@@ -76,17 +78,65 @@ class TestQuerySizeBits:
         assert result["num_lwe_ciphertexts"] == expected
 
     def test_total_bits_formula(self) -> None:
-        """total_bits = num_lwe * bits_per_lwe."""
+        """total_bits = prg_seed_bits + num_lwe * bits_per_body_scalar."""
         result = query_size_bits(TOY_PARAMS, TOY_I, TOY_J)
+        assert result["total_bits"] == (
+            result["prg_seed_bits"]
+            + result["num_lwe_ciphertexts"] * result["bits_per_body_scalar"]
+        )
+
+    def test_bits_per_body_scalar(self) -> None:
+        """bits_per_body_scalar = q1.bit_length()."""
+        result = query_size_bits(TOY_PARAMS, TOY_I, TOY_J)
+        expected = TOY_PARAMS.q1.bit_length()
+        assert result["bits_per_body_scalar"] == expected
+
+    def test_prg_seed_bits_toy(self) -> None:
+        """For TOY_PARAMS (security_param=0), prg_seed_bits is 0."""
+        result = query_size_bits(TOY_PARAMS, TOY_I, TOY_J)
+        assert result["prg_seed_bits"] == 0
+
+    def test_prg_seed_bits_realistic(self) -> None:
+        """For REALISTIC_PARAMS (security_param=128), prg_seed_bits is 128."""
+        result = query_size_bits(REALISTIC_PARAMS, REALISTIC_I, REALISTIC_J)
+        assert result["prg_seed_bits"] == 128
+
+
+class TestQuerySizeBitsUncompressed:
+    """Tests for query_size_bits_uncompressed function (full LWE ciphertexts)."""
+
+    def test_returns_dict_with_required_keys(self) -> None:
+        """query_size_bits_uncompressed returns dict with all expected keys."""
+        result = query_size_bits_uncompressed(TOY_PARAMS, TOY_I, TOY_J)
+        expected_keys = {
+            "total_bits",
+            "total_bytes",
+            "num_lwe_ciphertexts",
+            "bits_per_lwe",
+            "num_dmux_bits",
+            "num_cmux_bits",
+            "num_crot_bits",
+        }
+        assert set(result.keys()) == expected_keys
+
+    def test_bits_per_lwe(self) -> None:
+        """bits_per_lwe = (n1 + 1) * q1.bit_length()."""
+        result = query_size_bits_uncompressed(TOY_PARAMS, TOY_I, TOY_J)
+        expected = (TOY_PARAMS.n1 + 1) * TOY_PARAMS.q1.bit_length()
+        assert result["bits_per_lwe"] == expected
+
+    def test_total_bits_formula(self) -> None:
+        """total_bits = num_lwe * bits_per_lwe."""
+        result = query_size_bits_uncompressed(TOY_PARAMS, TOY_I, TOY_J)
         assert result["total_bits"] == (
             result["num_lwe_ciphertexts"] * result["bits_per_lwe"]
         )
 
-    def test_bits_per_lwe(self) -> None:
-        """bits_per_lwe = (n1 + 1) * q1.bit_length()."""
-        result = query_size_bits(TOY_PARAMS, TOY_I, TOY_J)
-        expected = (TOY_PARAMS.n1 + 1) * TOY_PARAMS.q1.bit_length()
-        assert result["bits_per_lwe"] == expected
+    def test_num_lwe_matches_compressed(self) -> None:
+        """num_lwe_ciphertexts is the same in both compressed and uncompressed."""
+        compressed = query_size_bits(TOY_PARAMS, TOY_I, TOY_J)
+        uncompressed = query_size_bits_uncompressed(TOY_PARAMS, TOY_I, TOY_J)
+        assert compressed["num_lwe_ciphertexts"] == uncompressed["num_lwe_ciphertexts"]
 
 
 class TestAnswerSizeBits:
@@ -170,11 +220,9 @@ class TestRealisticParams:
         result = query_size_bits(REALISTIC_PARAMS, REALISTIC_I, REALISTIC_J)
         assert result["total_bits"] > 0
         assert result["total_bytes"] == (result["total_bits"] + 7) // 8
-        # q1 is ~2^75 which should use bit_length() not math.log2()
-        expected_bits_per_lwe = (
-            (REALISTIC_PARAMS.n1 + 1) * REALISTIC_PARAMS.q1.bit_length()
-        )
-        assert result["bits_per_lwe"] == expected_bits_per_lwe
+        # Compressed: bits_per_body_scalar = q1.bit_length(), prg_seed_bits = 128
+        assert result["bits_per_body_scalar"] == REALISTIC_PARAMS.q1.bit_length()
+        assert result["prg_seed_bits"] == 128
 
     def test_answer_size_realistic(self) -> None:
         """answer_size_bits works with realistic params."""
