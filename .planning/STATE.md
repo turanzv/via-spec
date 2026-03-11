@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 09-02-PLAN.md (all plans done, v1.0 milestone complete)
-last_updated: "2026-03-11T10:09:04.403Z"
-last_activity: 2026-03-11 -- Completed 09-02 test vectors and validation
+stopped_at: Completed 09-03-PLAN.md
+last_updated: "2026-03-11T10:57:44.703Z"
+last_activity: 2026-03-11 -- Completed 09-03 query size PRG compression fix
 progress:
   total_phases: 9
   completed_phases: 9
-  total_plans: 19
-  completed_plans: 19
+  total_plans: 20
+  completed_plans: 20
   percent: 100
 ---
 
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** All phases complete -- v1.0 milestone achieved
+**Current focus:** All phases complete -- v1.0 milestone achieved (with gap closure)
 
 ## Current Position
 
 Phase: 9 of 9 (Test Vectors, Demo, and Validation)
-Plan: 2 of 2 in current phase (2 complete)
-Status: All 19 plans across 9 phases complete
-Last activity: 2026-03-11 -- Completed 09-02 test vectors and validation
+Plan: 3 of 3 in current phase (3 complete)
+Status: All 20 plans across 9 phases complete (including gap closure)
+Last activity: 2026-03-11 -- Completed 09-03 query size PRG compression fix
 
-Progress: [██████████] 100% (Phase 9, Plan 2/2)
+Progress: [██████████] 100% (Phase 9, Plan 3/3)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 19
-- Average duration: 6.1min
-- Total execution time: 1.9 hours
+- Total plans completed: 20
+- Average duration: 6.0min
+- Total execution time: 2.0 hours
 
 **By Phase:**
 
@@ -62,10 +62,11 @@ Progress: [██████████] 100% (Phase 9, Plan 2/2)
 | 08 | P02 | 20min | 2 | 5 |
 | 09 | P01 | 6min | 2 | 4 |
 | 09 | P02 | 7min | 2 | 3 |
+| 09 | P03 | 5min | 2 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 3min, 20min, 6min, 7min
-- Trend: All plans complete. Final plan generated test vectors with deterministic seeding
+- Last 5 plans: 20min, 6min, 7min, 5min
+- Trend: All plans complete including gap closure. Query sizes now reflect PRG compression
 
 *Updated after each plan completion*
 
@@ -127,6 +128,7 @@ Recent decisions affecting current work:
 - [Phase 09]: Separate seeds for pipeline vectors vs e2e vectors for full independence
 - [Phase 09]: QueryDecomp bits recorded from index decomposition rather than RGSW decryption (per research pitfall 5)
 - [Phase 09]: Standalone _run_pipeline_with_intermediates mirrors server.answer without modifying production code
+- [Phase 09]: Shared _query_bit_counts helper for compressed/uncompressed size computation; compressed formula = security_param + num_lwe * q1.bit_length()
 
 ### Pending Todos
 
@@ -138,6 +140,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T10:02:41Z
-Stopped at: Completed 09-02-PLAN.md (all plans done, v1.0 milestone complete)
-Resume file: .planning/phases/09-test-vectors-demo-and-validation/09-02-SUMMARY.md
+Last session: 2026-03-11T10:57:44.701Z
+Stopped at: Completed 09-03-PLAN.md
+Resume file: None
