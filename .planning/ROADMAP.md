@@ -159,11 +159,11 @@ Plans:
   3. Communication size computation functions report query_size, answer_size, and public_param_size for any given PIRParams configuration
   4. Demo script runs an end-to-end PIR example with timing and communication size reporting, analogous to rms24-plinko-spec/demo.py
 
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 09-01: TBD
-- [ ] 09-02: TBD
+- [ ] 09-01-PLAN.md — Communication size computation module (sizes.py), demo script with timing and sizes
+- [ ] 09-02-PLAN.md — E2e roundtrip test vectors (JSON), pipeline intermediate value vectors (JSON), validation tests
 
 ## Progress
 
@@ -180,4 +180,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 6. LWE-to-RLWE Conversion | 2/2 | Complete   | 2026-03-10 |
 | 7. Query and Response Compression | 2/2 | Complete   | 2026-03-10 |
 | 8. VIA-C Protocol Integration | 0/2 | Planned | - |
-| 9. Test Vectors, Demo, and Validation | 0/0 | Not started | - |
+| 9. Test Vectors, Demo, and Validation | 0/2 | Planned | - |
