@@ -91,8 +91,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Diagnostics and Documentation
 
 - [x] **DIAG-01**: Noise observability helper: measure_noise(ciphertext, secret_key) -> float for debugging
-- [ ] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
-- [ ] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
+- [x] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
+- [x] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
 - [x] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
 - [ ] **DIAG-05**: Module-level documentation: every package directory has a README.md describing the module's purpose, API surface, and usage examples; all public classes and functions have docstrings
 
@@ -182,8 +182,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | TEST-08 | Phase 9 | Pending |
 | TEST-09 | Phase 9 | Pending |
 | DIAG-01 | Phase 3 | Complete |
-| DIAG-02 | Phase 9 | Pending |
-| DIAG-03 | Phase 9 | Pending |
+| DIAG-02 | Phase 9 | Complete |
+| DIAG-03 | Phase 9 | Complete |
 | DIAG-04 | Phase 8 | Complete |
 | DIAG-05 | All Phases | Pending |
 

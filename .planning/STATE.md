@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Phase 9 context gathered
-last_updated: "2026-03-11T09:36:41.696Z"
-last_activity: 2026-03-10 -- Completed 08-02 VIA-C protocol implementation
+stopped_at: Completed 09-02 test vectors and validation
+last_updated: "2026-03-11T10:02:41.000Z"
+last_activity: 2026-03-11 -- Completed 09-02 test vectors and validation (all 19 plans done)
 progress:
   total_phases: 9
-  completed_phases: 8
-  total_plans: 17
-  completed_plans: 17
+  completed_phases: 9
+  total_plans: 19
+  completed_plans: 19
   percent: 100
 ---
 
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-08)
 
 **Core value:** Any correct VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 8 in progress -- VIA-C protocol integration
+**Current focus:** All phases complete -- v1.0 milestone achieved
 
 ## Current Position
 
-Phase: 8 of 9 (VIA-C Protocol Integration)
+Phase: 9 of 9 (Test Vectors, Demo, and Validation)
 Plan: 2 of 2 in current phase (2 complete)
-Status: Phase 8 complete, ready for Phase 9
-Last activity: 2026-03-10 -- Completed 08-02 VIA-C protocol implementation
+Status: All 19 plans across 9 phases complete
+Last activity: 2026-03-11 -- Completed 09-02 test vectors and validation
 
-Progress: [██████████] 100% (Phase 8, Plan 2/2)
+Progress: [██████████] 100% (Phase 9, Plan 2/2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17
-- Average duration: 6.0min
-- Total execution time: 1.7 hours
+- Total plans completed: 19
+- Average duration: 6.1min
+- Total execution time: 1.9 hours
 
 **By Phase:**
 
@@ -60,10 +60,11 @@ Progress: [██████████] 100% (Phase 8, Plan 2/2)
 | 07 | P02 | 5min | 2 | 4 |
 | 08 | P01 | 3min | 2 | 6 |
 | 08 | P02 | 20min | 2 | 5 |
+| 09 | P01 | 6min | 2 | 4 |
 
 **Recent Trend:**
-- Last 5 plans: 4min, 5min, 3min, 20min
-- Trend: Plan 08-02 longer due to noise budget debugging and CRot fix
+- Last 5 plans: 5min, 3min, 20min, 6min
+- Trend: Plan 09-01 straightforward (size formulas + demo script)
 
 *Updated after each plan completion*
 
@@ -120,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 08]: Increased toy moduli q1=2^40, q2=2^32 with full gadget coverage (B^l >= q) for pipeline noise budget
 - [Phase 08]: Inline CRot in server.py (not using gates.crot) to implement negate-after-rotate for X^{-gamma}
 - [Phase 08]: Trivial RLWE ciphertext (0, Delta) as DMux root -- zero noise, valid under any key
+- [Phase 09]: int.bit_length() for modulus bit width instead of math.log2 (exact integer, no float precision issues with large moduli)
+- [Phase 09]: Verbose mode re-implements Answer pipeline inline with per-step timing (keeps production Server.answer clean)
 
 ### Pending Todos
 
@@ -131,6 +134,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T09:36:41.684Z
-Stopped at: Phase 9 context gathered
-Resume file: .planning/phases/09-test-vectors-demo-and-validation/09-CONTEXT.md
+Last session: 2026-03-11T10:01:34Z
+Stopped at: Completed 09-01-PLAN.md
+Resume file: .planning/phases/09-test-vectors-demo-and-validation/09-02-PLAN.md
