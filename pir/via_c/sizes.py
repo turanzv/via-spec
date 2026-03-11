@@ -8,7 +8,9 @@ large moduli.
 SEC: DIAG-02, communication size reporting.
 
 Functions:
-    query_size_bits: Compressed query size with LWE ciphertext breakdown.
+    query_size_bits: Compressed query size (PRG seed + body scalars, wire format).
+    query_size_bits_uncompressed: Uncompressed query size (full LWE ciphertexts,
+        server-side representation).
     answer_size_bits: Compressed answer size (single RLWE in R_{n2,q3}).
     public_param_size_bits: Public parameter size with key component breakdown.
 """
@@ -67,17 +69,10 @@ def _bits_per_rlev(n: int, q: int, depth: int) -> int:
     return depth * _bits_per_rlwe(n, q)
 
 
-def query_size_bits(
+def _query_bit_counts(
     params: PIRParams, num_rows: int, num_cols: int,
-) -> dict[str, int]:
-    """Compute compressed query size in bits with component breakdown.
-
-    The compressed query consists of LWE ciphertexts encoding bit
-    decompositions of the row index (DMux), column index (CMux), and
-    sub-record position (CRot). Each bit is gadget-expanded into
-    ``gadget_depth_1`` LWE samples.
-
-    SEC: VIA-C Figure 8, QueryComp output structure.
+) -> tuple[int, int, int, int, int]:
+    """Compute common query bit counts and LWE ciphertext count.
 
     Args:
         params: PIR scheme parameters.
@@ -85,8 +80,7 @@ def query_size_bits(
         num_cols: Number of columns J in the database layout.
 
     Returns:
-        Dict with keys: total_bits, total_bytes, num_lwe_ciphertexts,
-        bits_per_lwe, num_dmux_bits, num_cmux_bits, num_crot_bits.
+        Tuple of (num_dmux, num_cmux, num_crot, total_bit_count, num_lwe).
     """
     d = params.d
 
@@ -99,6 +93,80 @@ def query_size_bits(
     total_bit_count = num_dmux + num_cmux + num_crot
     depth = params.gadget_depth_1
     num_lwe = total_bit_count * depth
+
+    return num_dmux, num_cmux, num_crot, total_bit_count, num_lwe
+
+
+def query_size_bits(
+    params: PIRParams, num_rows: int, num_cols: int,
+) -> dict[str, int]:
+    """Compute compressed query size in bits (PRG seed + body scalars, wire format).
+
+    VIA-C uses PRG seed compression (Section 4.2) where the n1 mask
+    scalars of each LWE ciphertext are replaced by a single PRG seed.
+    The compressed query wire format is: one PRG seed plus one body
+    scalar per LWE ciphertext.
+
+    Compressed total = security_param + num_lwe * q1.bit_length().
+
+    SEC: VIA-C Section 4.2, PRG compression.
+
+    Args:
+        params: PIR scheme parameters.
+        num_rows: Number of rows I in the database layout.
+        num_cols: Number of columns J in the database layout.
+
+    Returns:
+        Dict with keys: total_bits, total_bytes, num_lwe_ciphertexts,
+        bits_per_body_scalar, prg_seed_bits, num_dmux_bits, num_cmux_bits,
+        num_crot_bits.
+    """
+    num_dmux, num_cmux, num_crot, _, num_lwe = _query_bit_counts(
+        params, num_rows, num_cols,
+    )
+
+    bits_per_body_scalar = params.q1.bit_length()
+    prg_seed_bits = params.security_param
+
+    total = prg_seed_bits + num_lwe * bits_per_body_scalar
+
+    return {
+        "total_bits": total,
+        "total_bytes": (total + 7) // 8,
+        "num_lwe_ciphertexts": num_lwe,
+        "bits_per_body_scalar": bits_per_body_scalar,
+        "prg_seed_bits": prg_seed_bits,
+        "num_dmux_bits": num_dmux,
+        "num_cmux_bits": num_cmux,
+        "num_crot_bits": num_crot,
+    }
+
+
+def query_size_bits_uncompressed(
+    params: PIRParams, num_rows: int, num_cols: int,
+) -> dict[str, int]:
+    """Compute uncompressed query size in bits (full LWE ciphertexts, server-side).
+
+    The uncompressed query contains full LWE ciphertexts, each with
+    (n1 + 1) scalars mod q1 (n1 mask scalars + 1 body scalar). This
+    represents the server-side materialized size after PRG expansion.
+
+    Uncompressed total = num_lwe * (n1 + 1) * q1.bit_length().
+
+    SEC: VIA-C Figure 8, QueryComp output structure (before compression).
+
+    Args:
+        params: PIR scheme parameters.
+        num_rows: Number of rows I in the database layout.
+        num_cols: Number of columns J in the database layout.
+
+    Returns:
+        Dict with keys: total_bits, total_bytes, num_lwe_ciphertexts,
+        bits_per_lwe, num_dmux_bits, num_cmux_bits, num_crot_bits.
+    """
+    num_dmux, num_cmux, num_crot, _, num_lwe = _query_bit_counts(
+        params, num_rows, num_cols,
+    )
 
     # Each LWE ciphertext: (n1 + 1) scalars mod q1
     # (n1 mask scalars + 1 body scalar)

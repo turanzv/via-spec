@@ -28,6 +28,7 @@ from pir.via_c.sizes import (
     answer_size_bits,
     public_param_size_bits,
     query_size_bits,
+    query_size_bits_uncompressed,
 )
 
 __all__ = [
@@ -49,6 +50,7 @@ __all__ = [
     "create_params",
     "setup_db",
     "query_size_bits",
+    "query_size_bits_uncompressed",
     "answer_size_bits",
     "public_param_size_bits",
 ]
