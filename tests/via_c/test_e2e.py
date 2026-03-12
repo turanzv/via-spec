@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import pytest
 
+from pir.primitives.params import PIRParams
 from pir.primitives.sampling import DeterministicSampler
 from pir.protocols import PIRClient, PIRServer
 from pir.via_c import (
@@ -179,8 +180,44 @@ class TestProtocolConformance:
         )
 
 
+class TestParamsValidation:
+    """Tests for PIRParams sigma field validation."""
+
+    def test_gaussian_without_sigma_raises(self) -> None:
+        """PIRParams(key_dist_1='gaussian') without key_sigma_1 raises ValueError."""
+        with pytest.raises(ValueError, match="key_sigma_1"):
+            PIRParams(
+                n1=64, n2=16,
+                q1=2**40, q2=2**32, q3=2**16, q4=2**12, p=16,
+                gadget_base_1=4, gadget_depth_1=20,
+                gadget_base_2=4, gadget_depth_2=16,
+                gadget_base_rsk=4, gadget_depth_rsk=8,
+                key_dist_1="gaussian", key_dist_2="ternary", key_bound_2=1,
+            )
+
+    def test_gaussian_with_sigma_succeeds(self) -> None:
+        """PIRParams(key_dist_1='gaussian', key_sigma_1=1.0) succeeds."""
+        params = PIRParams(
+            n1=64, n2=16,
+            q1=2**40, q2=2**32, q3=2**16, q4=2**12, p=16,
+            gadget_base_1=4, gadget_depth_1=20,
+            gadget_base_2=4, gadget_depth_2=16,
+            gadget_base_rsk=4, gadget_depth_rsk=8,
+            key_dist_1="gaussian", key_dist_2="ternary", key_bound_2=1,
+            key_sigma_1=1.0,
+        )
+        assert params.key_sigma_1 == 1.0
+        assert params.key_sigma_2 is None  # ternary dist, no sigma needed
+
+    def test_ternary_without_sigma_succeeds(self) -> None:
+        """TOY_PARAMS (ternary) constructs without sigma fields."""
+        assert TOY_PARAMS.key_sigma_1 is None
+        assert TOY_PARAMS.key_sigma_2 is None
+        assert TOY_PARAMS.error_sigma is None
+
+
 class TestRealisticParams:
-    """Tests for realistic parameter preset (construction only, no roundtrip)."""
+    """Tests for realistic parameter preset."""
 
     @pytest.mark.slow
     def test_realistic_params_construction(self) -> None:
@@ -203,3 +240,39 @@ class TestRealisticParams:
         assert pp.num_rows == REALISTIC_I
         assert pp.num_cols == REALISTIC_J
         assert pp.params == REALISTIC_PARAMS
+
+    @pytest.mark.slow
+    def test_realistic_roundtrip(self) -> None:
+        """Full Setup -> Query -> Answer -> Recover with REALISTIC_PARAMS.
+
+        This test exercises the entire VIA-C pipeline with Gaussian keys
+        and errors matching the C++ reference implementation. Gated as
+        slow because n1=2048 with schoolbook multiplication is O(n^2).
+        """
+        params = REALISTIC_PARAMS
+        I, J = REALISTIC_I, REALISTIC_J
+
+        # Create a small number of records (only test index 0 to keep
+        # time manageable). Zero-padding handles the rest.
+        database = [
+            [(c + 1) % params.p for c in range(params.n2)]
+            for _ in range(1)
+        ]
+
+        client = Client(params)
+        setup_sampler = DeterministicSampler(b"realistic-roundtrip-setup")
+        pp = client.setup(
+            setup_sampler, I, J, REALISTIC_CK_BASE, REALISTIC_CK_DEPTH,
+        )
+        server = Server(database, pp)
+
+        # Query index 0
+        query_sampler = DeterministicSampler(b"realistic-roundtrip-query-0")
+        compressed_query = client.query(0, query_sampler)
+        answer = server.answer(compressed_query)
+        recovered = client.recover(answer)
+
+        assert recovered == database[0], (
+            f"REALISTIC roundtrip index 0: expected {database[0]}, "
+            f"got {recovered}"
+        )
