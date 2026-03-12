@@ -154,7 +154,7 @@ Plans:
 **Goal:** REALISTIC_PARAMS works end-to-end with Gaussian key generation and Gaussian error distributions, matching the C++ reference implementation
 **Requirements**: BUGFIX-01
 **Depends on:** Phase 8
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 08.1-01-PLAN.md — Add sigma fields to PIRParams, thread Gaussian error distribution through encrypt chain, fix client keygen plumbing, add validation and roundtrip tests
