@@ -73,6 +73,8 @@ def resp_comp_setup(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> RingSwitchKey:
     """Generate ring-switching key for response compression.
 
@@ -89,13 +91,19 @@ def resp_comp_setup(
         q: Ring modulus for the ring-switching key (compression modulus).
         base: Gadget base B for RLev encryption.
         depth: Gadget depth l for RLev encryption.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         RingSwitchKey with d = n1/n2 RLev samples for ring switching.
     """
     # If source key is at a different modulus, center and reduce to q
     sk_src = sk_source if sk_source.poly.modulus == q else _rekey(sk_source, q)
-    return gen_rsk(sk_src, sk_target, sampler, n2, q, base, depth)
+    return gen_rsk(
+        sk_src, sk_target, sampler, n2, q, base, depth,
+        error_dist, error_sigma,
+    )
 
 
 def resp_comp(

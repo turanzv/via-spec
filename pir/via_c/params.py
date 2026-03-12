@@ -140,6 +140,7 @@ REALISTIC_PARAMS = PIRParams(
     gadget_base_2=81, gadget_depth_2=2,
     gadget_base_rsk=8, gadget_depth_rsk=8,
     key_dist_1="gaussian", key_dist_2="gaussian", key_bound_2=26,
+    key_sigma_1=1.0, key_sigma_2=1.0, error_sigma=1.0,
     security_param=128,
 )
 REALISTIC_I = 2**11    # 2048 rows
@@ -245,7 +246,10 @@ def create_params(preset: str = "toy", **overrides: int | str) -> PIRParams:
         "gadget_base_2": base.gadget_base_2, "gadget_depth_2": base.gadget_depth_2,
         "gadget_base_rsk": base.gadget_base_rsk, "gadget_depth_rsk": base.gadget_depth_rsk,
         "key_dist_1": base.key_dist_1, "key_dist_2": base.key_dist_2,
-        "key_bound_2": base.key_bound_2, "security_param": base.security_param,
+        "key_bound_2": base.key_bound_2,
+        "key_sigma_1": base.key_sigma_1, "key_sigma_2": base.key_sigma_2,
+        "error_sigma": base.error_sigma,
+        "security_param": base.security_param,
     }
     fields.update(overrides)
     return PIRParams(**fields)  # type: ignore[arg-type]

@@ -52,6 +52,8 @@ class Client:
         self._sk2: SecretKey | None = None
         self._num_rows: int = 0
         self._num_cols: int = 0
+        self._error_dist: str = "ternary"
+        self._error_sigma: float | None = None
 
     def setup(
         self,
@@ -86,13 +88,27 @@ class Client:
 
         # Step 1: Generate S1 -- key for large ring R_{n1,q1}
         # SEC: VIA-C Figure 8, Setup -- s, S1 <- KeyGen
-        self._sk1 = keygen(sampler, p.n1, p.q1, p.key_dist_1)
+        s1_kwargs: dict[str, float | int] = {}
+        if p.key_dist_1 == "gaussian":
+            assert p.key_sigma_1 is not None
+            s1_kwargs["sigma"] = p.key_sigma_1
+        self._sk1 = keygen(sampler, p.n1, p.q1, p.key_dist_1, **s1_kwargs)
 
         # Step 2: Generate S2 -- key for small ring R_{n2,q3}
         # SEC: VIA-C Figure 8, Setup -- S2 <- KeyGen
+        s2_kwargs: dict[str, float | int] = {"bound": p.key_bound_2}
+        if p.key_dist_2 == "gaussian":
+            assert p.key_sigma_2 is not None
+            s2_kwargs["sigma"] = p.key_sigma_2
         self._sk2 = keygen(
-            sampler, p.n2, p.q3, p.key_dist_2, bound=p.key_bound_2
+            sampler, p.n2, p.q3, p.key_dist_2, **s2_kwargs
         )
+
+        # Determine error distribution from params
+        error_dist = "gaussian" if p.error_sigma is not None else "ternary"
+        error_sigma = p.error_sigma
+        self._error_dist = error_dist
+        self._error_sigma = error_sigma
 
         # Step 3: Query compression key material
         # SEC: VIA-C Figure 8, Setup -- pp_qck <- QueryCompSetup(S1)
@@ -100,6 +116,7 @@ class Client:
             self._sk1, sampler, p.n1, p.q1,
             p.gadget_base_1, p.gadget_depth_1,
             ck_base, ck_depth,
+            error_dist, error_sigma,
         )
 
         # Step 4: Response compression key material (ring-switching key)
@@ -109,6 +126,7 @@ class Client:
             self._sk1, self._sk2, sampler,
             p.n2, p.q3,
             p.gadget_base_rsk, p.gadget_depth_rsk,
+            error_dist, error_sigma,
         )
 
         # Store layout for query
@@ -153,6 +171,7 @@ class Client:
             self._num_rows, self._num_cols,
             p.n1, p.n2, p.q1,
             p.gadget_base_1, p.gadget_depth_1,
+            self._error_dist, self._error_sigma,
         )
         return CompressedQuery(ciphertexts=ciphertexts)
 

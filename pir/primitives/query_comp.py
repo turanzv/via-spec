@@ -73,6 +73,8 @@ def _encrypt_lwe_raw(
     secret_key: SecretKey,
     sampler: DeterministicSampler,
     q: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> MLWECiphertext:
     """Encrypt a raw integer as (n,1)-MLWE WITHOUT Delta scaling.
 
@@ -88,6 +90,9 @@ def _encrypt_lwe_raw(
         secret_key: Secret key S in R_{n,q}.
         sampler: Deterministic sampler for mask and error generation.
         q: Ciphertext modulus.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         (n,1)-MLWE ciphertext encrypting the raw message.
@@ -101,8 +106,12 @@ def _encrypt_lwe_raw(
         a_val = sampler.randbelow(q)
         masks.append(PolynomialRing.from_coefficients([a_val], 1, q))
 
-    # Sample ternary error
-    e_val = sampler.ternary_poly(1)[0]
+    # Sample error
+    if error_dist == "gaussian":
+        assert error_sigma is not None, "error_sigma required for gaussian error"
+        e_val = sampler.discrete_gaussian_poly(1, error_sigma)[0]
+    else:
+        e_val = sampler.ternary_poly(1)[0]
 
     # Compute body = sum(a_i * s_i) + e + message (mod q)
     body_val = 0
@@ -123,6 +132,8 @@ def query_comp_setup(
     depth: int,
     ck_base: int,
     ck_depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> QueryCompressionKey:
     """Generate query compression key material.
 
@@ -138,6 +149,9 @@ def query_comp_setup(
         depth: Gadget depth l for LWE-to-RLWE cascade.
         ck_base: Gadget base for the RLWE-to-RGSW conversion key.
         ck_depth: Gadget depth for the RLWE-to-RGSW conversion key.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         QueryCompressionKey with LWE-to-RLWE and RLWE-to-RGSW keys.
@@ -146,13 +160,15 @@ def query_comp_setup(
     """
     # LWE-to-RLWE cascade keys
     lwe_rlwe_key = gen_lwe_to_rlwe_key(
-        secret_key, secret_key, sampler, n, q, base, depth
+        secret_key, secret_key, sampler, n, q, base, depth,
+        error_dist, error_sigma,
     )
 
     # RLWE-to-RGSW conversion key: RLev_S(S^2)
     s_squared = secret_key.poly * secret_key.poly
     rlwe_rgsw_key = encrypt_rlev(
-        s_squared, secret_key, sampler, n, q, ck_base, ck_depth
+        s_squared, secret_key, sampler, n, q, ck_base, ck_depth,
+        error_dist, error_sigma,
     )
 
     return QueryCompressionKey(
@@ -172,6 +188,8 @@ def query_comp(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> list[MLWECiphertext]:
     """Compress a database index into LWE ciphertexts.
 
@@ -196,6 +214,9 @@ def query_comp(
         q: Ciphertext modulus.
         base: Gadget base B.
         depth: Gadget depth l.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         List of depth * total_bits (n,1)-MLWE ciphertexts.
@@ -230,7 +251,10 @@ def query_comp(
     for b in all_bits:
         for i in range(depth):
             scaled_msg = (b * gv[i]) % q
-            ct = _encrypt_lwe_raw(scaled_msg, secret_key, sampler, q)
+            ct = _encrypt_lwe_raw(
+                scaled_msg, secret_key, sampler, q,
+                error_dist, error_sigma,
+            )
             result.append(ct)
 
     return result

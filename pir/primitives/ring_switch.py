@@ -45,6 +45,8 @@ def gen_rsk(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> RingSwitchKey:
     """Generate a ring-switching key from source key S1 to target key S2.
 
@@ -63,6 +65,9 @@ def gen_rsk(
         q: Ring modulus.
         base: Gadget base B for RLev encryption.
         depth: Gadget depth l for RLev encryption.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         RingSwitchKey with d RLev samples for ring switching.
@@ -85,7 +90,10 @@ def gen_rsk(
             key_proj = project_at(shifted_key, 0, n2)
 
         # Encrypt key projection under S2 as RLev in R_{n2,q}
-        rlev_j = encrypt_rlev(key_proj, sk_target, sampler, n2, q, base, depth)
+        rlev_j = encrypt_rlev(
+            key_proj, sk_target, sampler, n2, q, base, depth,
+            error_dist, error_sigma,
+        )
         rlev_samples.append(rlev_j)
 
     return RingSwitchKey(

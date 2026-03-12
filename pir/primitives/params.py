@@ -46,6 +46,12 @@ class PIRParams:
         key_dist_1: Distribution for S1 key (e.g., "ternary").
         key_dist_2: Distribution for S2 key (e.g., "bounded_uniform").
         key_bound_2: Bound for S2 distribution.
+        key_sigma_1: Std deviation for S1 Gaussian key (required when
+            key_dist_1="gaussian", None otherwise).
+        key_sigma_2: Std deviation for S2 Gaussian key (required when
+            key_dist_2="gaussian", None otherwise).
+        error_sigma: Std deviation for Gaussian error distribution
+            in encrypt (None means ternary error).
         security_param: Security parameter in bits (default 128).
     """
 
@@ -72,6 +78,11 @@ class PIRParams:
     key_dist_1: str
     key_dist_2: str
     key_bound_2: int
+
+    # Gaussian sigma fields (required when key_dist is "gaussian")
+    key_sigma_1: float | None = None
+    key_sigma_2: float | None = None
+    error_sigma: float | None = None
 
     # Security
     security_param: int = 128
@@ -137,6 +148,16 @@ class PIRParams:
             raise ValueError(
                 f"key_dist_2 must be one of {_VALID_KEY_DISTS}, "
                 f"got '{self.key_dist_2}'"
+            )
+
+        # Gaussian sigma validation
+        if self.key_dist_1 == "gaussian" and self.key_sigma_1 is None:
+            raise ValueError(
+                "key_sigma_1 must be provided when key_dist_1='gaussian'"
+            )
+        if self.key_dist_2 == "gaussian" and self.key_sigma_2 is None:
+            raise ValueError(
+                "key_sigma_2 must be provided when key_dist_2='gaussian'"
             )
 
     @property

@@ -105,14 +105,16 @@ def encrypt_lwe(
     sampler: DeterministicSampler,
     q: int,
     p: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> MLWECiphertext:
     """Encrypt a scalar message as an (n,1)-MLWE ciphertext.
 
     The secret key S in R_{n,q} has coefficients (s_0, ..., s_{n-1}).
-    Creates n uniform degree-1 masks a_i, samples a ternary error e,
-    and computes body = sum(a_i * s_i) + e + Delta * message as a
-    degree-1 polynomial. The result is an MLWECiphertext with rank n
-    and degree 1.
+    Creates n uniform degree-1 masks a_i, samples error e (ternary or
+    Gaussian), and computes body = sum(a_i * s_i) + e + Delta * message
+    as a degree-1 polynomial. The result is an MLWECiphertext with
+    rank n and degree 1.
 
     Args:
         message: Scalar plaintext in [0, p).
@@ -120,6 +122,9 @@ def encrypt_lwe(
         sampler: Deterministic sampler for mask and error generation.
         q: Ciphertext modulus.
         p: Plaintext modulus.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         (n,1)-MLWE ciphertext encrypting the scalar message.
@@ -134,8 +139,12 @@ def encrypt_lwe(
         a_val = sampler.randbelow(q)
         masks.append(PolynomialRing.from_coefficients([a_val], 1, q))
 
-    # Sample ternary error
-    e_val = sampler.ternary_poly(1)[0]
+    # Sample error
+    if error_dist == "gaussian":
+        assert error_sigma is not None, "error_sigma required for gaussian error"
+        e_val = sampler.discrete_gaussian_poly(1, error_sigma)[0]
+    else:
+        e_val = sampler.ternary_poly(1)[0]
 
     # Compute body = sum(a_i * s_i) + e + Delta * message (mod q)
     body_val = 0
@@ -267,6 +276,8 @@ def gen_lwe_to_rlwe_key(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> LWEToRLWEKey:
     """Generate all step keys for the LWE-to-RLWE conversion cascade.
 
@@ -295,6 +306,9 @@ def gen_lwe_to_rlwe_key(
         q: Ring modulus.
         base: Gadget base B.
         depth: Gadget depth l.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         LWEToRLWEKey with 2*(n-1) step keys.
@@ -323,6 +337,7 @@ def gen_lwe_to_rlwe_key(
                 rlev = encrypt_rlev(
                     source_embedded, target_sk, sampler,
                     deg_out, q, base, depth,
+                    error_dist, error_sigma,
                 )
                 all_keys.append(rlev)
 

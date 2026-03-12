@@ -137,11 +137,13 @@ def encrypt(
     sampler: DeterministicSampler,
     n: int,
     q: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> RLWECiphertext:
     """Encrypt an encoded message M to RLWE ciphertext (A, A*S + E + M).
 
-    Samples a uniform random mask A and ternary error E, then computes
-    body = A*S + E + M.
+    Samples a uniform random mask A and error E (ternary or Gaussian),
+    then computes body = A*S + E + M.
 
     Args:
         encoded_message: Encoded plaintext M = Delta*m in R_{n,q}.
@@ -149,13 +151,20 @@ def encrypt(
         sampler: Deterministic sampler for mask and error generation.
         n: Ring degree.
         q: Ring modulus.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         RLWE ciphertext (mask=A, body=A*S+E+M).
     """
     a_coeffs = sampler.uniform_poly(n, q)
     mask = PolynomialRing.from_coefficients(a_coeffs, n, q)
-    e_coeffs = sampler.ternary_poly(n)
+    if error_dist == "gaussian":
+        assert error_sigma is not None, "error_sigma required for gaussian error"
+        e_coeffs = sampler.discrete_gaussian_poly(n, error_sigma)
+    else:
+        e_coeffs = sampler.ternary_poly(n)
     error = PolynomialRing.from_coefficients(e_coeffs, n, q)
     body = mask * secret_key.poly + error + encoded_message
     return RLWECiphertext(mask=mask, body=body)
@@ -193,6 +202,8 @@ def encrypt_rlev(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> RLevCiphertext:
     """Encrypt message as RLev: tuple of RLWE at gadget-scaled messages.
 
@@ -209,6 +220,9 @@ def encrypt_rlev(
         q: Ring modulus.
         base: Gadget base B.
         depth: Gadget depth l (number of decomposition levels).
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         RLev ciphertext with depth RLWE samples.
@@ -217,7 +231,7 @@ def encrypt_rlev(
     samples: list[RLWECiphertext] = []
     for i in range(depth):
         scaled = message * gv[i]
-        ct = encrypt(scaled, secret_key, sampler, n, q)
+        ct = encrypt(scaled, secret_key, sampler, n, q, error_dist, error_sigma)
         samples.append(ct)
     return RLevCiphertext(samples=tuple(samples))
 
@@ -230,6 +244,8 @@ def encrypt_rgsw(
     q: int,
     base: int,
     depth: int,
+    error_dist: str = "ternary",
+    error_sigma: float | None = None,
 ) -> RGSWCiphertext:
     """Encrypt message as RGSW: pair of RLev(-S*M) and RLev(M).
 
@@ -249,13 +265,22 @@ def encrypt_rgsw(
         q: Ring modulus.
         base: Gadget base B.
         depth: Gadget depth l.
+        error_dist: Error distribution ("ternary" or "gaussian").
+        error_sigma: Std deviation for Gaussian error (required when
+            error_dist="gaussian").
 
     Returns:
         RGSW ciphertext with neg_s_m and m RLev components.
     """
     neg_s_m = -(secret_key.poly * message)
-    rlev_neg_s_m = encrypt_rlev(neg_s_m, secret_key, sampler, n, q, base, depth)
-    rlev_m = encrypt_rlev(message, secret_key, sampler, n, q, base, depth)
+    rlev_neg_s_m = encrypt_rlev(
+        neg_s_m, secret_key, sampler, n, q, base, depth,
+        error_dist, error_sigma,
+    )
+    rlev_m = encrypt_rlev(
+        message, secret_key, sampler, n, q, base, depth,
+        error_dist, error_sigma,
+    )
     return RGSWCiphertext(neg_s_m=rlev_neg_s_m, m=rlev_m)
 
 
