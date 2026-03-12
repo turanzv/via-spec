@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 09-03-PLAN.md
-last_updated: "2026-03-11T11:02:37.280Z"
+stopped_at: Phase 08.1 context gathered
+last_updated: "2026-03-12T05:53:29.136Z"
 last_activity: 2026-03-11 -- Completed 09-03 query size PRG compression fix
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 9
   total_plans: 20
   completed_plans: 20
@@ -130,6 +130,10 @@ Recent decisions affecting current work:
 - [Phase 09]: Standalone _run_pipeline_with_intermediates mirrors server.answer without modifying production code
 - [Phase 09]: Shared _query_bit_counts helper for compressed/uncompressed size computation; compressed formula = security_param + num_lwe * q1.bit_length()
 
+### Roadmap Evolution
+
+- Phase 08.1 inserted after Phase 8: Fix REALISTIC_PARAMS sigma KeyError (URGENT)
+
 ### Pending Todos
 
 None yet.
@@ -140,6 +144,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-11T10:57:44.701Z
-Stopped at: Completed 09-03-PLAN.md
-Resume file: None
+Last session: 2026-03-12T05:53:29.124Z
+Stopped at: Phase 08.1 context gathered
+Resume file: .planning/phases/08.1-fix-realistic-params-sigma-keyerror/08.1-CONTEXT.md
