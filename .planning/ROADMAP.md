@@ -157,7 +157,7 @@ Plans:
 **Plans:** 1 plan
 
 Plans:
-- [ ] 08.1-01-PLAN.md — Add sigma fields to PIRParams, thread Gaussian error distribution through encrypt chain, fix client keygen plumbing, add validation and roundtrip tests
+- [x] 08.1-01-PLAN.md — Add sigma fields to PIRParams, thread Gaussian error distribution through encrypt chain, fix client keygen plumbing, add validation and roundtrip tests
 
 ### Phase 9: Test Vectors, Demo, and Validation
 **Goal**: Cross-implementation test vectors with deterministic seeding enable any VIA-C implementation to validate correctness, and a demo script shows end-to-end usage
@@ -191,5 +191,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9
 | 6. LWE-to-RLWE Conversion | 2/2 | Complete   | 2026-03-10 |
 | 7. Query and Response Compression | 2/2 | Complete   | 2026-03-10 |
 | 8. VIA-C Protocol Integration | 2/2 | Complete | 2026-03-10 |
-| 8.1 Fix REALISTIC_PARAMS sigma KeyError | 0/1 | Planned | - |
+| 8.1 Fix REALISTIC_PARAMS sigma KeyError | 1/1 | Complete | 2026-03-12 |
 | 9. Test Vectors, Demo, and Validation | 2/3 | Gap closure | 2026-03-11 |

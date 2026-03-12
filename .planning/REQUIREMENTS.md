@@ -70,6 +70,10 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PROT-05**: VIA-C Answer: 7-step pipeline (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp)
 - [x] **PROT-06**: VIA-C Recover: call RespCompRecover to decrypt answer and extract plaintext record
 
+### Bug Fixes
+
+- [x] **BUGFIX-01**: Fix REALISTIC_PARAMS KeyError when using Gaussian key distributions -- add sigma fields to PIRParams, thread Gaussian error distribution through encrypt chain
+
 ### Parameters
 
 - [x] **PARAM-01**: Parameterizable PIRParams dataclass (n1, n2, moduli chain q1>q2>q3>q4>p, gadget bases/depths, key distributions, security parameter)
@@ -186,10 +190,11 @@ Deferred to future release. Tracked but not in current roadmap.
 | DIAG-03 | Phase 9 | Complete |
 | DIAG-04 | Phase 8 | Complete |
 | DIAG-05 | All Phases | Pending |
+| BUGFIX-01 | Phase 08.1 | Complete |
 
 **Coverage:**
-- v1 requirements: 54 total
-- Mapped to phases: 54
+- v1 requirements: 55 total
+- Mapped to phases: 55
 - Unmapped: 0
 
 ---
