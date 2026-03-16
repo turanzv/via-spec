@@ -59,7 +59,7 @@ and security parameter. Validates all invariants on construction.
 - Fields: `n1`, `n2`, `q1`, `q2`, `q3`, `q4`, `p`, `gadget_base_1`,
   `gadget_depth_1`, `gadget_base_2`, `gadget_depth_2`, `gadget_base_rsk`,
   `gadget_depth_rsk`, `key_dist_1`, `key_dist_2`, `key_bound_2`,
-  `security_param`
+  `key_sigma_1`, `key_sigma_2`, `error_sigma`, `security_param`
 - Derived properties: `d` (n1 // n2), `delta` (ceil(q1 / p)),
   `log_n1` (log2(n1)), `log_n2` (log2(n2))
 
@@ -103,6 +103,7 @@ identical output, enabling cross-implementation test vector validation.
 - `uniform_poly(n, q)` -- Sample n coefficients uniformly from [0, q)
 - `ternary_poly(n)` -- Sample n values from {-1, 0, 1}
 - `bounded_uniform_poly(n, bound)` -- Sample n values from [-bound, bound]
+- `discrete_gaussian_poly(n, sigma)` -- Sample n values from discrete Gaussian with standard deviation sigma
 
 **Usage example:**
 ```python
@@ -237,7 +238,7 @@ switching, and noise measurement. All operations use integer-only arithmetic
 except `measure_noise` (returns float) and discrete Gaussian sampling.
 
 **Public API:**
-- `keygen(sampler, n, q, distribution, **kwargs)` -- Generate secret key from ternary/gaussian/uniform_bounded distribution
+- `keygen(sampler, n, q, distribution, **kwargs)` -- Generate secret key from ternary/gaussian/bounded_uniform distribution
 - `encode(message, q, p)` -- Scale plaintext by Delta=ceil(q/p) into R_{n,q}
 - `decode(noisy_message, q, p)` -- Recover plaintext in R_{n,p} from noisy encoded message
 - `encrypt(encoded_message, secret_key, sampler, n, q)` -- Encrypt to RLWE ciphertext (A, A*S+E+M)

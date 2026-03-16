@@ -222,7 +222,7 @@ class TestKeygen:
     def test_keygen_uniform_bounded(self) -> None:
         """Uniform bounded keygen produces a SecretKey with correct degree."""
         sampler = DeterministicSampler(b"keygen-bounded")
-        sk = keygen(sampler, 16, 257, "uniform_bounded", bound=1)
+        sk = keygen(sampler, 16, 257, "bounded_uniform", bound=1)
         assert isinstance(sk, SecretKey)
         assert sk.poly.degree == 16
         assert sk.poly.modulus == 257
@@ -362,7 +362,7 @@ class TestEncryptDecrypt:
         n, q, p = 64, 65537, 16
         key_sampler = DeterministicSampler(b"enc-bounded-key")
         enc_sampler = DeterministicSampler(b"enc-bounded-enc")
-        sk = keygen(key_sampler, n, q, "uniform_bounded", bound=1)
+        sk = keygen(key_sampler, n, q, "bounded_uniform", bound=1)
         msg_coeffs = [i % p for i in range(n)]
         msg = PolynomialRing.from_coefficients(msg_coeffs, n, p)
         encoded = encode(msg, q, p)

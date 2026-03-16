@@ -53,10 +53,10 @@ def keygen(
         sampler: Deterministic sampler for reproducible key generation.
         n: Ring degree (must be a power of 2).
         q: Ring modulus.
-        distribution: One of "ternary", "gaussian", "uniform_bounded".
+        distribution: One of "ternary", "gaussian", "bounded_uniform".
         **kwargs: Distribution-specific parameters:
             - sigma (float): Standard deviation for "gaussian".
-            - bound (int): Bound for "uniform_bounded".
+            - bound (int): Bound for "bounded_uniform".
 
     Returns:
         A SecretKey wrapping the generated polynomial in R_{n,q}.
@@ -69,13 +69,13 @@ def keygen(
     elif distribution == "gaussian":
         sigma = float(kwargs["sigma"])
         coeffs = sampler.discrete_gaussian_poly(n, sigma)
-    elif distribution == "uniform_bounded":
+    elif distribution == "bounded_uniform":
         bound = int(kwargs["bound"])
         coeffs = sampler.bounded_uniform_poly(n, bound)
     else:
         raise ValueError(
             f"Unknown distribution: {distribution!r}. "
-            f"Must be 'ternary', 'gaussian', or 'uniform_bounded'."
+            f"Must be 'ternary', 'gaussian', or 'bounded_uniform'."
         )
     poly = PolynomialRing.from_coefficients(coeffs, n, q)
     return SecretKey(poly=poly)
