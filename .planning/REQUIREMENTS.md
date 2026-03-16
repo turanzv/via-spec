@@ -98,7 +98,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **DIAG-02**: Communication size computation: query_size, answer_size, public_param_size for given PIRParams
 - [x] **DIAG-03**: Demo script with end-to-end usage example, timing, and communication size reporting
 - [x] **DIAG-04**: Paper-to-code mapping comments (SEC:/OPT: annotations, algorithm/equation references)
-- [ ] **DIAG-05**: Module-level documentation: every package directory has a README.md describing the module's purpose, API surface, and usage examples; all public classes and functions have docstrings
+- [x] **DIAG-05**: Module-level documentation: every package directory has a README.md describing the module's purpose, API surface, and usage examples; all public classes and functions have docstrings
 
 ## v2 Requirements
 
@@ -189,7 +189,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | DIAG-02 | Phase 9 | Complete |
 | DIAG-03 | Phase 9 | Complete |
 | DIAG-04 | Phase 8 | Complete |
-| DIAG-05 | Phase 10 | Pending |
+| DIAG-05 | Phase 10 | Complete |
 | BUGFIX-01 | Phase 08.1 | Complete |
 
 **Coverage:**
