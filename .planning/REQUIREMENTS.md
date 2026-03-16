@@ -189,7 +189,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | DIAG-02 | Phase 9 | Complete |
 | DIAG-03 | Phase 9 | Complete |
 | DIAG-04 | Phase 8 | Complete |
-| DIAG-05 | All Phases | Pending |
+| DIAG-05 | Phase 10 | Pending |
 | BUGFIX-01 | Phase 08.1 | Complete |
 
 **Coverage:**
