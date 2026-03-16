@@ -1,4 +1,8 @@
-refs/*
-__pycache__/*
+refs/
+__pycache__/
 *.pyc
-.pytest_cache/*
+.pytest_cache/
+.planning/
+.DS_Store
+.mypy_cache/
+.claude/
