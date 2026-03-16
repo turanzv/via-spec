@@ -185,6 +185,10 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. `pir/README.md` exists and describes the top-level package purpose, subpackage structure, and quick-start usage
   2. `pir/via_c/README.md` exists and describes the VIA-C protocol module's purpose, API surface (Client/Server classes, parameter presets), and usage examples
+**Plans**: 1 plan
+
+Plans:
+- [ ] 10-01-PLAN.md — Create pir/README.md (top-level overview) and pir/via_c/README.md (VIA-C protocol docs), closing DIAG-05
 
 ## Progress
 
@@ -203,4 +207,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10
 | 8. VIA-C Protocol Integration | 2/2 | Complete | 2026-03-10 |
 | 8.1 Fix REALISTIC_PARAMS sigma KeyError | 1/1 | Complete | 2026-03-12 |
 | 9. Test Vectors, Demo, and Validation | 2/3 | Gap closure | 2026-03-11 |
-| 10. Module-Level Documentation | 0/0 | Planned | - |
+| 10. Module-Level Documentation | 0/1 | Planned | - |
