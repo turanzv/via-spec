@@ -20,6 +20,8 @@ Functions:
 
 from __future__ import annotations
 
+from typing import overload
+
 from pir.primitives.ciphertext import (
     ModSwitchedCiphertext,
     RLWECiphertext,
@@ -45,6 +47,16 @@ def _round_scale(c: int, q_src: int, q_dst: int) -> int:
         Rounded scaled coefficient as an integer.
     """
     return (c * q_dst + q_src // 2) // q_src
+
+
+@overload
+def mod_switch(ct: RLWECiphertext, q_dst: int) -> RLWECiphertext: ...
+
+
+@overload
+def mod_switch(
+    ct: RLWECiphertext, q_dst: int, q_dst_body: int
+) -> ModSwitchedCiphertext: ...
 
 
 def mod_switch(
