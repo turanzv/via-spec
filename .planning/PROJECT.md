@@ -12,42 +12,39 @@ Any correct VIA-C implementation — regardless of language or optimization leve
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Polynomial ring abstraction (Protocol interface for R_{n,q} arithmetic) — v1.0
+- ✓ Polynomial ring reference implementation (pure Python, configurable degree and modulus) — v1.0
+- ✓ RLWE encryption/decryption abstraction (Protocol interface for KeyGen, Ecd, Enc, Dec) — v1.0
+- ✓ RLWE reference implementation (configurable key distribution, Delta scaling, encrypt/decrypt) — v1.0
+- ✓ RLev ciphertext type and gadget product operation — v1.0
+- ✓ RGSW ciphertext type and external product operation — v1.0
+- ✓ Approximate gadget decomposition (configurable base B and depth l) — v1.0
+- ✓ Modulus switching (rescale ciphertexts between moduli with rounding) — v1.0
+- ✓ Ring embedding and projection functions (iota and pi) — v1.0
+- ✓ Ring switching with key (RLWE over R_{n1} -> RLWE over R_{n2}) — v1.0
+- ✓ CMux gate (homomorphic 1-out-of-2 multiplexer) — v1.0
+- ✓ 1-out-of-2^m CMux (Algorithm 1: recursive binary tree selection) — v1.0
+- ✓ DMux gate (homomorphic 1-to-2 demultiplexer) — v1.0
+- ✓ 1-to-2^m DMux (Algorithm 2: recursive binary tree distribution) — v1.0
+- ✓ LWE-to-RLWE conversion (iterative MLWE-to-MLWE cascade) — v1.0
+- ✓ MLWE ciphertext type and operations — v1.0
+- ✓ RLWE-to-RGSW conversion (gadget product with RLev(S^2)) — v1.0
+- ✓ CRot — Controlled Rotation — v1.0
+- ✓ Query compression (QueryCompSetup, QueryComp, QueryDecomp) — v1.0
+- ✓ Response compression (RespCompSetup, RespComp, RespCompRecover) — v1.0
+- ✓ Database encoding (SetupDB: I x J matrix over R_{n1,p}) — v1.0
+- ✓ VIA-C PIR Protocol interfaces (PIRClient, PIRServer, PIRParams) — v1.0
+- ✓ VIA-C Setup, Query, Answer, Recover — v1.0
+- ✓ Parameterizable PIRParams with named presets (toy + realistic) — v1.0
+- ✓ Unit tests for every module — v1.0
+- ✓ End-to-end PIR correctness test — v1.0
+- ✓ Cross-implementation test vectors (deterministic SHAKE-256 seeded) — v1.0
+- ✓ Demo script with timing and communication sizes — v1.0
+- ✓ Module-level documentation (README.md per package) — v1.0
 
 ### Active
 
-- [ ] Polynomial ring abstraction (Protocol interface for R_{n,q} arithmetic: add, multiply, modular reduction, negacyclic semantics)
-- [ ] Polynomial ring reference implementation (pure Python or galois-backed, supporting configurable degree n and modulus q)
-- [ ] RLWE encryption/decryption abstraction (Protocol interface for KeyGen, Ecd, Enc, Dec over R_{n,q})
-- [ ] RLWE reference implementation (secret key generation with configurable distribution, encoding with Delta scaling, encrypt/decrypt)
-- [ ] RLev ciphertext type and gadget product operation (tuple of RLWE encryptions at gadget-scaled messages)
-- [ ] RGSW ciphertext type and external product operation (pair of RLev samples enabling homomorphic multiplication)
-- [ ] Approximate gadget decomposition (configurable base B and depth l, signed balanced representation)
-- [ ] Modulus switching (rescale ciphertexts between moduli q1 -> q2 with rounding)
-- [ ] Ring embedding and projection functions (iota: R_{n2} -> R_{n1} and pi: R_{n1} -> R_{n2}^d)
-- [ ] Ring switching with key (RingSwitch: RLWE over R_{n1} -> RLWE over R_{n2} using ring-switching key)
-- [ ] CMux gate (homomorphic 1-out-of-2 multiplexer via external product)
-- [ ] 1-out-of-2^m CMux (Algorithm 1 from paper: recursive binary tree selection)
-- [ ] DMux gate (homomorphic 1-to-2 demultiplexer via external product)
-- [ ] 1-to-2^m DMux (Algorithm 2 from paper: recursive binary tree distribution)
-- [ ] LWE-to-RLWE conversion (iterative MLWE-to-MLWE conversion with 2 log n key-switching steps)
-- [ ] MLWE ciphertext type and operations (embedding, extraction, key switching)
-- [ ] RLWE-to-RGSW conversion (using gadget product with RLev of S^2)
-- [ ] CRot — Controlled Rotation (homomorphic rotation using RGSW-encrypted rotation bits)
-- [ ] Query compression (QueryCompSetup, QueryComp, QueryDecomp — compress RGSW queries to LWE ciphertexts)
-- [ ] Response compression (RespCompSetup, RespComp, RespCompRecover — ring switch + modulus switch for compact answers)
-- [ ] Database encoding (SetupDB: lay out N records as I x J matrix over R_{n1,p} with ring embedding)
-- [ ] VIA-C PIR Protocol interface (Protocol classes for PIRClient, PIRServer, PIRParams following rms24-plinko-spec pattern)
-- [ ] VIA-C Setup (generate secret keys s, S1, S2; create query compression and response compression public parameters)
-- [ ] VIA-C Query (index -> compressed LWE query via QueryComp)
-- [ ] VIA-C Answer (QueryDecomp -> DMux -> ModSwitch -> FirstDim -> CMux -> CRot -> RespComp)
-- [ ] VIA-C Recover (RespCompRecover: decrypt answer to recover plaintext record)
-- [ ] Parameterizable configuration (PIRParams with configurable n1, n2, moduli chain q1>q2>q3>q4>p, gadget bases, security parameter)
-- [ ] Named parameter presets for demo (targeting <=1GB database, 32-byte records)
-- [ ] Unit tests for every module (polynomial ring, encryption, gadget decomposition, each building block independently)
-- [ ] End-to-end PIR correctness test (Setup -> Query -> Answer -> Recover roundtrip returns correct record)
-- [ ] Cross-implementation test vectors (deterministic outputs with fixed seeds for external implementations to validate against)
-- [ ] Demo script (end-to-end usage example, analogous to rms24-plinko-spec/demo.py)
+(None — next milestone not yet planned)
 
 ### Out of Scope
 
@@ -60,6 +57,9 @@ Any correct VIA-C implementation — regardless of language or optimization leve
 
 ## Context
 
+Shipped v1.0 with 10,804 LOC Python, 373 tests, mypy --strict clean.
+Tech stack: Pure Python with zero runtime dependencies (galois dropped early — cannot handle composite moduli). pytest + mypy for testing.
+
 The VIA-C protocol (Liu, Wang, Zhang 2025) is a communication-efficient lattice-based single-server PIR scheme with offline communication. It builds on VIA (which eliminates offline communication via DMux-CMux) by adding:
 - **Query compression**: LWE-to-RLWE conversion reduces query to O(log N) LWE ciphertexts
 - **Response compression**: Ring switching + modulus switching (from Respire) compresses the answer
@@ -71,8 +71,6 @@ The protocol operates over polynomial rings R_{n,q} = Z_q[X]/(X^n + 1) with a ch
 3. **Answer**: Server decompresses query, runs DMux (row selection), modulus switches, first-dimension folding, CMux (column selection), CRot, and response compression
 4. **Recover**: Client decrypts compressed answer
 
-The team's existing rms24-plinko-spec provides the architectural pattern: Protocol-based interfaces in `pir/protocols.py`, scheme implementations in `pir/scheme_name/`, primitives in `pir/primitives/`, tests in `tests/`.
-
 Reference materials:
 - VIA paper: `refs/2025-2074-3.pdf`
 - Respire paper: `refs/2024-1165-3.pdf`
@@ -83,21 +81,23 @@ Reference materials:
 ## Constraints
 
 - **Language**: Python — matching rms24-plinko-spec convention
-- **Dependencies**: Minimal — galois for polynomial ring arithmetic (behind a Protocol interface), pytest for tests, stdlib otherwise
-- **Architecture**: Protocol-based (Python `typing.Protocol`) — all abstractions must be structural, not nominal, enabling drop-in replacement
-- **Correctness over performance**: No NTT required. Pure polynomial multiplication is acceptable. The reference implementation must be correct, readable, and match the paper's algorithms
-- **Extensibility**: Ring and encryption abstractions must not assume VIA-C specifics, so VIA or Respire implementations can reuse them later
+- **Dependencies**: Zero runtime dependencies; pytest + mypy for dev
+- **Architecture**: Protocol-based (Python `typing.Protocol`) — all abstractions are structural, not nominal, enabling drop-in replacement
+- **Correctness over performance**: No NTT. Pure polynomial multiplication. Reference implementation must be correct, readable, and match the paper's algorithms
+- **Extensibility**: Ring and encryption abstractions do not assume VIA-C specifics, so VIA or Respire implementations can reuse them
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| VIA-C only scope | Focus on one scheme first; abstractions designed for extensibility | — Pending |
-| Protocol-based interfaces at every level | Matches rms24-plinko-spec pattern; enables drop-in optimized implementations | — Pending |
-| galois library for ring arithmetic | Supports polynomial rings over finite fields; avoids reimplementing modular arithmetic | — Pending |
-| Skip NTT in reference impl | NTT is a performance optimization; schoolbook multiplication is correct and clearer | — Pending |
-| Parameterizable with presets | Flexibility for testing at small parameters + real parameters for demo | — Pending |
-| Deterministic test vectors | Fixed seeds produce reproducible outputs any implementation can check against | — Pending |
+| VIA-C only scope | Focus on one scheme first; abstractions designed for extensibility | ✓ Good — clean Protocol interfaces ready for VIA/VIA-B |
+| Protocol-based interfaces at every level | Matches rms24-plinko-spec pattern; enables drop-in optimized implementations | ✓ Good — PIRClient/PIRServer/RingElement all Protocol-typed |
+| Pure Python, no galois | galois cannot handle composite moduli needed for modulus chains | ✓ Good — zero runtime deps, full control |
+| Skip NTT in reference impl | NTT is a performance optimization; schoolbook multiplication is correct and clearer | ✓ Good — clarity preserved |
+| Parameterizable with presets | Flexibility for testing at small parameters + real parameters for demo | ✓ Good — TOY_PARAMS for tests, REALISTIC_PARAMS for demo |
+| Deterministic test vectors | Fixed seeds produce reproducible outputs any implementation can check against | ✓ Good — SHAKE-256 counter-mode PRG, JSON vectors |
+| Per-component key-switching for LWE-to-RLWE | Simpler than Insert+KeySwitch+Extract; mathematically equivalent | ✓ Good — documented deviation |
+| Integer-only arithmetic throughout | Avoids float precision loss with large moduli (2^75+) | ✓ Good — no precision issues |
 
 ---
-*Last updated: 2026-03-08 after initialization*
+*Last updated: 2026-03-16 after v1.0 milestone*
