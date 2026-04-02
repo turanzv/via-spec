@@ -29,7 +29,7 @@
 **Milestone Goal:** Implement the standard VIA PIR protocol which eliminates offline communication, reusing v1.0's primitive building blocks and shared PIRClient/PIRServer interfaces.
 
 - [x] **Phase 11: VIA Parameters and Types** - Parameter presets, frozen dataclasses, and database encoding for the VIA protocol (completed 2026-04-02)
-- [ ] **Phase 12: VIA Client** - Per-query key generation, RGSW query construction, and asymmetric-moduli answer recovery
+- [x] **Phase 12: VIA Client** - Per-query key generation, RGSW query construction, and asymmetric-moduli answer recovery (completed 2026-04-02)
 - [ ] **Phase 13: VIA Server and Protocol Tests** - 6-step answer pipeline (DMux, FirstDim, ModSwitch, RingSwitch x J, CMux, final ModSwitch) with unit and end-to-end tests
 - [ ] **Phase 14: Test Vectors and Demo** - Deterministic cross-implementation vectors and demo script with per-step timing
 - [ ] **Phase 15: Documentation** - Module-level README for pir/via/ package
@@ -58,10 +58,10 @@ Plans:
   2. Client produces a VIAQuery containing direct RGSW ciphertexts (C_ctrl under S1, C_sel under S2) and c_rot (RLWE) for a given database index
   3. Client recovers the correct plaintext polynomial from a VIAAnswer using asymmetric-moduli decryption (mask at q3, body at q4)
   4. Client satisfies the PIRClient protocol interface (setup, query, recover methods)
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans complete
 Plans:
 - [x] 12-01-PLAN.md — Type contracts (VIAQuery/VIAAnswer fields), decrypt_asymmetric primitive, test scaffolding
-- [ ] 12-02-PLAN.md — VIA Client class (setup, query, recover), re-exports, full client tests
+- [x] 12-02-PLAN.md — VIA Client class (setup, query, recover), re-exports, full client tests
 
 ### Phase 13: VIA Server and Protocol Tests
 **Goal**: The complete VIA PIR protocol works end-to-end -- server answers queries correctly and all modules have unit test coverage
@@ -112,7 +112,7 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 9. Test Vectors/Demo | v1.0 | 3/3 | Complete | 2026-03-11 |
 | 10. Module Documentation | v1.0 | 1/1 | Complete | 2026-03-16 |
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
-| 12. VIA Client | v1.1 | 1/2 | In Progress|  |
+| 12. VIA Client | v1.1 | 2/2 | Complete   | 2026-04-02 |
 | 13. VIA Server and Protocol Tests | v1.1 | 0/0 | Not started | - |
 | 14. Test Vectors and Demo | v1.1 | 0/0 | Not started | - |
 | 15. Documentation | v1.1 | 0/0 | Not started | - |

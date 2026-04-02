@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: VIA Standard Protocol
-status: executing
-stopped_at: Completed 12-01-PLAN.md
-last_updated: "2026-04-02T21:19:44.341Z"
+status: verifying
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-04-02T21:31:01.048Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 5
-  completed_phases: 1
-  total_plans: 3
-  completed_plans: 2
+  completed_phases: 0
+  total_plans: 2
+  completed_plans: 1
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-04-01)
 
 Phase: 12 (via-client) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-02
 
 Progress: [..........] 0%
@@ -54,6 +54,7 @@ Progress: [..........] 0%
 *Updated after each plan completion*
 | Phase 11 P01 | 5min | 3 tasks | 4 files |
 | Phase 12 P01 | 6min | 2 tasks | 5 files |
+| Phase 12 P02 | 8min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,8 @@ Recent decisions affecting current work:
 - [Phase 11]: TOY_PARAMS: n1=128, n2=32, p=256, q4/p=256 rounding margin, security_param=0
 - [Phase 12]: list (not tuple) for VIAQuery c_ctrl/c_sel -- variable length driven by LOG_ROW/LOG_COL
 - [Phase 12]: decrypt_asymmetric centers S2 before reducing to q3, matching resp_comp.py _rekey pattern
+- [Phase 12]: S2 at q2 (not q3) and RSK at q2 per VIA paper Figure 4 -- key difference from VIA-C
+- [Phase 12]: Select bits reversed (beta[::-1]) for CMux tree Algorithm 1 compatibility
 
 ### Research Flags
 
@@ -87,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T21:19:44.339Z
-Stopped at: Completed 12-01-PLAN.md
+Last session: 2026-04-02T21:31:01.046Z
+Stopped at: Completed 12-02-PLAN.md
 Resume file: None
