@@ -299,6 +299,7 @@ class TestModuleExports:
         import pir.via as via
 
         expected_attrs = [
+            "Client",
             "TOY_PARAMS",
             "REALISTIC_PARAMS",
             "VIAQuery",
