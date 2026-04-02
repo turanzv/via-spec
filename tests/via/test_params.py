@@ -101,14 +101,38 @@ class TestProtocolConformance:
     """Tests for VIA placeholder types and frozen behavior."""
 
     def test_via_query_constructible(self) -> None:
-        """VIAQuery() constructs without error (placeholder, no args)."""
-        q = VIAQuery()
-        assert q is not None
+        """VIAQuery constructs with required ciphertext fields."""
+        from pir.primitives.ring import PolynomialRing
+        from pir.primitives.ciphertext import (
+            RLWECiphertext, RGSWCiphertext, RLevCiphertext, RingSwitchKey,
+        )
+        n, q = 8, 97
+        zero = PolynomialRing.zero(n, q)
+        rlwe = RLWECiphertext(mask=zero, body=zero)
+        rlev = RLevCiphertext(samples=(rlwe,))
+        rgsw = RGSWCiphertext(neg_s_m=rlev, m=rlev)
+        rsk = RingSwitchKey(samples=(rlev, rlev), source_degree=8, target_degree=4)
+        query = VIAQuery(
+            c_rot=rlwe,
+            c_ctrl=[rgsw],
+            c_sel=[rgsw],
+            ring_switch_key=rsk,
+        )
+        assert query.c_rot == rlwe
+        assert len(query.c_ctrl) == 1
+        assert len(query.c_sel) == 1
+        assert query.ring_switch_key == rsk
 
     def test_via_answer_constructible(self) -> None:
-        """VIAAnswer() constructs without error (placeholder, no args)."""
-        a = VIAAnswer()
-        assert a is not None
+        """VIAAnswer constructs with required answer field."""
+        from pir.primitives.ring import PolynomialRing
+        from pir.primitives.ciphertext import ModSwitchedCiphertext
+        n = 8
+        mask = PolynomialRing.zero(n, 100)
+        body = PolynomialRing.zero(n, 200)
+        ms = ModSwitchedCiphertext(mask=mask, body=body)
+        answer = VIAAnswer(answer=ms)
+        assert answer.answer == ms
 
     def test_via_public_params_constructible(self) -> None:
         """VIAPublicParams constructs with valid arguments."""
@@ -117,22 +141,41 @@ class TestProtocolConformance:
 
     def test_types_are_frozen_dataclasses(self) -> None:
         """All three types are frozen dataclasses (fields exist, assignment raises)."""
-        # VIAPublicParams has fields and is frozen
+        from pir.primitives.ring import PolynomialRing
+        from pir.primitives.ciphertext import (
+            ModSwitchedCiphertext, RLWECiphertext, RGSWCiphertext,
+            RLevCiphertext, RingSwitchKey,
+        )
+
+        # VIAPublicParams has 3 fields and is frozen
         fields = dataclasses.fields(VIAPublicParams)
         assert len(fields) == 3
         pp = VIAPublicParams(params=TOY_PARAMS, num_rows=2, num_cols=2)
         with pytest.raises(dataclasses.FrozenInstanceError):
             pp.num_cols = 99  # type: ignore[misc]
 
-        # VIAQuery is a frozen dataclass (no fields, but frozen)
-        q = VIAQuery()
+        # VIAQuery has 4 fields and is frozen
+        n, mod = 8, 97
+        zero = PolynomialRing.zero(n, mod)
+        rlwe = RLWECiphertext(mask=zero, body=zero)
+        rlev = RLevCiphertext(samples=(rlwe,))
+        rgsw = RGSWCiphertext(neg_s_m=rlev, m=rlev)
+        rsk = RingSwitchKey(samples=(rlev, rlev), source_degree=8, target_degree=4)
+        q = VIAQuery(c_rot=rlwe, c_ctrl=[rgsw], c_sel=[rgsw], ring_switch_key=rsk)
+        query_fields = dataclasses.fields(VIAQuery)
+        assert len(query_fields) == 4
         with pytest.raises(dataclasses.FrozenInstanceError):
-            q.x = 1  # type: ignore[attr-defined]
+            q.c_rot = rlwe  # type: ignore[misc]
 
-        # VIAAnswer is a frozen dataclass (no fields, but frozen)
-        a = VIAAnswer()
+        # VIAAnswer has 1 field and is frozen
+        mask = PolynomialRing.zero(n, 100)
+        body = PolynomialRing.zero(n, 200)
+        ms = ModSwitchedCiphertext(mask=mask, body=body)
+        a = VIAAnswer(answer=ms)
+        answer_fields = dataclasses.fields(VIAAnswer)
+        assert len(answer_fields) == 1
         with pytest.raises(dataclasses.FrozenInstanceError):
-            a.x = 1  # type: ignore[attr-defined]
+            a.answer = ms  # type: ignore[misc]
 
 
 class TestSetupDB:

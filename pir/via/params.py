@@ -16,6 +16,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from pir.primitives.ciphertext import (
+    ModSwitchedCiphertext,
+    RGSWCiphertext,
+    RingSwitchKey,
+    RLWECiphertext,
+)
 from pir.primitives.params import PIRParams
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.ring_ops import embed
@@ -62,30 +68,37 @@ class VIAPublicParams:
 
 @dataclass(frozen=True)
 class VIAQuery:
-    """VIA PIR query (placeholder -- fields defined in Phase 12).
+    """VIA PIR query: direct RGSW ciphertexts and ring-switching key.
 
-    SEC: VIA Section 3, direct RGSW query.
+    SEC: VIA Figure 4, Query output.
+
+    Contains all material the server needs to compute an answer:
+    c_rot (RLWE ciphertext for DMux root), C_ctrl (RGSW control bits
+    for DMux row selection), C_sel (RGSW select bits for CMux column
+    selection), and the ring-switching key for dimension reduction.
 
     Satisfies PIRQuery marker protocol via structural typing.
-    Full field structure (RGSW ciphertexts, c_rot, ring-switch key)
-    will be defined when client implementation is built in Phase 12.
     """
 
-    ...  # Placeholder -- no fields yet
+    c_rot: RLWECiphertext
+    c_ctrl: list[RGSWCiphertext]
+    c_sel: list[RGSWCiphertext]
+    ring_switch_key: RingSwitchKey
 
 
 @dataclass(frozen=True)
 class VIAAnswer:
-    """VIA PIR answer (placeholder -- fields defined in Phase 13).
+    """VIA PIR answer: single asymmetric-moduli ciphertext.
 
-    SEC: VIA Figure 4, answer with asymmetric moduli.
+    SEC: VIA Figure 4, Answer output.
+
+    The server applies the asymmetric modulus switch before returning:
+    mask at q3, body at q4. Client recover() decrypts using S2.
 
     Satisfies PIRAnswer marker protocol via structural typing.
-    Full field structure (mask at q3, body at q4) will be defined
-    when server implementation is built in Phase 13.
     """
 
-    ...  # Placeholder -- no fields yet
+    answer: ModSwitchedCiphertext
 
 
 # ---------------------------------------------------------------------------
