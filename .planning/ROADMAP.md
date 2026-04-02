@@ -58,9 +58,9 @@ Plans:
   2. Client produces a VIAQuery containing direct RGSW ciphertexts (C_ctrl under S1, C_sel under S2) and c_rot (RLWE) for a given database index
   3. Client recovers the correct plaintext polynomial from a VIAAnswer using asymmetric-moduli decryption (mask at q3, body at q4)
   4. Client satisfies the PIRClient protocol interface (setup, query, recover methods)
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 Plans:
-- [ ] 12-01-PLAN.md — Type contracts (VIAQuery/VIAAnswer fields), decrypt_asymmetric primitive, test scaffolding
+- [x] 12-01-PLAN.md — Type contracts (VIAQuery/VIAAnswer fields), decrypt_asymmetric primitive, test scaffolding
 - [ ] 12-02-PLAN.md — VIA Client class (setup, query, recover), re-exports, full client tests
 
 ### Phase 13: VIA Server and Protocol Tests
@@ -112,7 +112,7 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 9. Test Vectors/Demo | v1.0 | 3/3 | Complete | 2026-03-11 |
 | 10. Module Documentation | v1.0 | 1/1 | Complete | 2026-03-16 |
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
-| 12. VIA Client | v1.1 | 0/2 | In progress | - |
+| 12. VIA Client | v1.1 | 1/2 | In Progress|  |
 | 13. VIA Server and Protocol Tests | v1.1 | 0/0 | Not started | - |
 | 14. Test Vectors and Demo | v1.1 | 0/0 | Not started | - |
 | 15. Documentation | v1.1 | 0/0 | Not started | - |
