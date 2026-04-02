@@ -54,6 +54,7 @@ from pir.primitives.resp_comp import (
 from pir.primitives.rlwe import (
     decode,
     decrypt,
+    decrypt_asymmetric,
     encode,
     encrypt,
     encrypt_rlev,
@@ -92,6 +93,7 @@ __all__ = [
     "decode",
     "encrypt",
     "decrypt",
+    "decrypt_asymmetric",
     "encrypt_rlev",
     "encrypt_rgsw",
     "gadget_product",

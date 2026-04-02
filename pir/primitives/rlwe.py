@@ -14,6 +14,7 @@ Functions:
     decode: Recover plaintext in R_{n,p} from noisy encoded message.
     encrypt: Encrypt an encoded message to an RLWE ciphertext.
     decrypt: Decrypt an RLWE ciphertext to plaintext.
+    decrypt_asymmetric: Decrypt ModSwitchedCiphertext with asymmetric moduli.
     encrypt_rlev: Encrypt message as RLev (tuple of RLWE at gadget-scaled messages).
     encrypt_rgsw: Encrypt message as RGSW (pair of RLev: -S*M and M).
     gadget_product: Compute plaintext x RLev -> RLWE via gadget decomposition.
@@ -27,12 +28,14 @@ from __future__ import annotations
 import math
 
 from pir.primitives.ciphertext import (
+    ModSwitchedCiphertext,
     RGSWCiphertext,
     RLevCiphertext,
     RLWECiphertext,
     SecretKey,
 )
 from pir.primitives.gadget import gadget_decompose, gadget_vector
+from pir.primitives.modswitch import _round_scale
 from pir.primitives.ring import PolynomialRing
 from pir.primitives.sampling import DeterministicSampler
 
@@ -192,6 +195,56 @@ def decrypt(
     """
     noisy = ciphertext.body - ciphertext.mask * secret_key.poly
     return decode(noisy, q, p)
+
+
+def decrypt_asymmetric(
+    ct: ModSwitchedCiphertext,
+    secret_key: SecretKey,
+    q3: int,
+    q4: int,
+    p: int,
+) -> PolynomialRing:
+    """Decrypt ModSwitchedCiphertext with asymmetric moduli.
+
+    SEC: VIA Figure 7, RespCompRecover.
+    d = floor(p * (B' - floor(q4 * A' * S2 / q3)) / q4)
+
+    The mask is at modulus q3, the body is at modulus q4.
+    The secret key (originally at q2) is centered and reduced to q3.
+
+    Args:
+        ct: ModSwitchedCiphertext with mask at q3, body at q4.
+        secret_key: Secret key S2 (will be reduced to q3 internally).
+        q3: Mask modulus.
+        q4: Body modulus.
+        p: Plaintext modulus.
+
+    Returns:
+        Decrypted plaintext polynomial in R_{n,p}.
+    """
+    n = ct.mask.degree
+
+    # Step 1: Reduce S2 to q3 (center coefficients and mod reduce)
+    # SEC: S2 generated at q2 for C_sel RGSW encryptions, reduced to q3 for decryption
+    q_src = secret_key.poly.modulus
+    centered = [
+        c if c <= q_src // 2 else c - q_src
+        for c in secret_key.poly.coefficients
+    ]
+    sk_q3 = PolynomialRing.from_coefficients(centered, n, q3)
+
+    # Step 2: Compute mask * S2 in R_{n,q3}
+    product = ct.mask * sk_q3
+
+    # Step 3: Modswitch product from q3 to q4: floor(q4 * product / q3)
+    switched_coeffs = [_round_scale(c, q3, q4) for c in product.coefficients]
+    switched = PolynomialRing.from_coefficients(switched_coeffs, n, q4)
+
+    # Step 4: noisy = body - switched in R_{n,q4}
+    noisy = ct.body - switched
+
+    # Step 5: Decode to plaintext in R_{n,p}
+    return decode(noisy, q4, p)
 
 
 def encrypt_rlev(
