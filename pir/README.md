@@ -58,7 +58,7 @@ record = client.recover(answer)
 # record == [0] * 16 (first database record)
 ```
 
-See `demo.py` for a runnable version with timing output and communication sizes.
+See `pir/via_c/demo.py` for a runnable version with timing output and communication sizes.
 
 ## Paper Cross-References
 
@@ -81,8 +81,8 @@ pytest -x --tb=short  # stop on first failure with short tracebacks
 
 Deterministic test vectors for cross-language validation:
 
-- `tests/vectors/e2e_roundtrip.json` -- end-to-end PIR roundtrip vectors
-- `tests/vectors/pipeline_steps.json` -- per-step intermediate values for the 7-step Answer pipeline
+- `tests/via_c/vectors/e2e_roundtrip.json` -- end-to-end PIR roundtrip vectors
+- `tests/via_c/vectors/pipeline_steps.json` -- per-step intermediate values for the 7-step Answer pipeline
 - `tests/via_c/test_vectors.py` -- test runner showing the expected vector format
 
 ## Subpackage Documentation

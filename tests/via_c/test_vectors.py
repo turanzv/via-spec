@@ -38,7 +38,7 @@ from pir.via_c import (
 )
 from pir.via_c.server import _mod_switch_rgsw
 
-VECTORS_DIR = Path(__file__).parent.parent / "vectors"
+VECTORS_DIR = Path(__file__).parent / "vectors"
 
 
 class TestE2ERoundtripVectors:

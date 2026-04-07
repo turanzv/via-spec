@@ -88,7 +88,7 @@ record = client.recover(answer)
 # record == [0] * 16 (first database record, n2 coefficients mod p)
 ```
 
-See `demo.py` at the project root for a runnable version with timing and sizes.
+See `pir/via_c/demo.py` for a runnable version with timing and sizes.
 
 ## Communication Sizes
 
