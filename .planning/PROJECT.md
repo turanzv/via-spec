@@ -53,8 +53,8 @@ Any correct VIA-C implementation — regardless of language or optimization leve
 - ✓ VIA Client class (setup, query, recover) with concrete VIAQuery/VIAAnswer types and decrypt_asymmetric primitive — Phase 12
 - ✓ VIA Server implementation (answer method) — Phase 13
 - ✓ End-to-end VIA protocol integration tests — Phase 13
-- Cross-implementation test vectors (deterministic, SHAKE-256 seeded)
-- Demo script with timing and communication sizes
+- ✓ Cross-implementation test vectors (deterministic, SHAKE-256 seeded) — Phase 14
+- ✓ Demo script with timing and communication sizes (0 B offline comm) — Phase 14
 
 #### Current Milestone: v0.1 Lattice Security Helper (workstream: lattice-security-helper)
 
@@ -140,4 +140,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-07 after Phase 13 (via-server-and-protocol-tests) complete — VIA Server and E2E tests implemented*
+*Last updated: 2026-04-07 after Phase 14 (test-vectors-and-demo) complete — VIA test vectors, demo, and VIA-C artifact migration*
