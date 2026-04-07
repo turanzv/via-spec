@@ -300,6 +300,7 @@ class TestModuleExports:
 
         expected_attrs = [
             "Client",
+            "Server",
             "TOY_PARAMS",
             "REALISTIC_PARAMS",
             "VIAQuery",
