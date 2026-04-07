@@ -21,12 +21,12 @@ Requirements for VIA standard protocol (eliminates offline communication). Each 
 
 ### Server
 
-- [ ] **SRV-01**: Server can execute VIA 6-step Answer pipeline: DMux row selection, first-dimension folding, modulus switch, ring switch (J columns), CMux column selection, final modulus switch
-- [ ] **SRV-02**: Server pipeline operates CMux in small ring R_{n2,q2} (ring switch before CMux, per paper Figure 4)
+- [x] **SRV-01**: Server can execute VIA 6-step Answer pipeline: DMux row selection, first-dimension folding, modulus switch, ring switch (J columns), CMux column selection, final modulus switch
+- [x] **SRV-02**: Server pipeline operates CMux in small ring R_{n2,q2} (ring switch before CMux, per paper Figure 4)
 
 ### Testing
 
-- [ ] **TST-01**: Unit tests for VIA params, client, and server modules
+- [x] **TST-01**: Unit tests for VIA params, client, and server modules
 - [ ] **TST-02**: End-to-end VIA PIR correctness test (query index, recover correct database element)
 
 ### Vectors & Demo
@@ -79,9 +79,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CLI-01 | Phase 12 | Complete |
 | CLI-02 | Phase 12 | Complete |
 | CLI-03 | Phase 12 | Complete |
-| SRV-01 | Phase 13 | Pending |
-| SRV-02 | Phase 13 | Pending |
-| TST-01 | Phase 13 | Pending |
+| SRV-01 | Phase 13 | Complete |
+| SRV-02 | Phase 13 | Complete |
+| TST-01 | Phase 13 | Complete |
 | TST-02 | Phase 13 | Pending |
 | VEC-01 | Phase 14 | Pending |
 | VEC-02 | Phase 14 | Pending |

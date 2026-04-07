@@ -72,7 +72,10 @@ Plans:
   2. CMux operates in the small ring R_{n2,q2} -- ring switching occurs before CMux, not after
   3. End-to-end test passes: query any valid index, server answers, client recovers the exact database element
   4. Unit tests exist for VIA params, client, and server modules; all pass with mypy --strict clean
-**Plans**: TBD
+**Plans**: 1/2 plans complete
+Plans:
+- [x] 13-01-PLAN.md -- VIA Server class with 6-step Answer pipeline and unit tests
+- [ ] 13-02-PLAN.md -- End-to-end VIA protocol roundtrip tests
 
 ### Phase 14: Test Vectors and Demo
 **Goal**: Other implementations can verify VIA correctness against deterministic test vectors, and users can see VIA performance characteristics
@@ -113,6 +116,6 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 10. Module Documentation | v1.0 | 1/1 | Complete | 2026-03-16 |
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
 | 12. VIA Client | v1.1 | 2/2 | Complete    | 2026-04-02 |
-| 13. VIA Server and Protocol Tests | v1.1 | 0/0 | Not started | - |
+| 13. VIA Server and Protocol Tests | v1.1 | 1/2 | In progress | - |
 | 14. Test Vectors and Demo | v1.1 | 0/0 | Not started | - |
 | 15. Documentation | v1.1 | 0/0 | Not started | - |

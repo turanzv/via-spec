@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: VIA Standard Protocol
-status: verifying
-stopped_at: Completed 12-02-PLAN.md
-last_updated: "2026-04-02T21:37:57.998Z"
-last_activity: 2026-04-02
+status: executing
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-04-07T20:35:00Z"
+last_activity: 2026-04-07
 progress:
   total_phases: 5
   completed_phases: 2
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-01)
 
 **Core value:** Any correct VIA/VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 12 — via-client
+**Current focus:** Phase 13 — via-server-and-protocol-tests
 
 ## Current Position
 
 Phase: 13
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-04-02
+Plan: 01 complete
+Status: Executing — server unit tests done, e2e next
+Last activity: 2026-04-07
 
 Progress: [..........] 0%
 
@@ -55,6 +55,7 @@ Progress: [..........] 0%
 | Phase 11 P01 | 5min | 3 tasks | 4 files |
 | Phase 12 P01 | 6min | 2 tasks | 5 files |
 | Phase 12 P02 | 8min | 2 tasks | 4 files |
+| Phase 13 P01 | 3min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,9 @@ Recent decisions affecting current work:
 - [Phase 12]: decrypt_asymmetric centers S2 before reducing to q3, matching resp_comp.py _rekey pattern
 - [Phase 12]: S2 at q2 (not q3) and RSK at q2 per VIA paper Figure 4 -- key difference from VIA-C
 - [Phase 12]: Select bits reversed (beta[::-1]) for CMux tree Algorithm 1 compatibility
+- [Phase 13]: Ring switch before CMux (step 4 before step 5) per VIA Figure 4 -- key SRV-02 structural difference from VIA-C
+- [Phase 13]: 6 module-level _helper functions for pipeline steps, extracted for independent unit testing
+- [Phase 13]: FirstDim extracted as standalone _first_dim helper for unit testability
 
 ### Research Flags
 
@@ -90,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T21:31:01.046Z
-Stopped at: Completed 12-02-PLAN.md
+Last session: 2026-04-07T20:35:00Z
+Stopped at: Completed 13-01-PLAN.md
 Resume file: None
