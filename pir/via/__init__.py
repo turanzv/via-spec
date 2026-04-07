@@ -1,7 +1,7 @@
-"""VIA PIR protocol types, presets, and client.
+"""VIA PIR protocol types, presets, client, and server.
 
 Provides the VIA PIR protocol: parameter presets, frozen dataclass
-types, database encoding, factory function, and client class.
+types, database encoding, factory function, client class, and server class.
 
 SEC: VIA Section 3, protocol configuration.
 """
@@ -20,9 +20,11 @@ from pir.via.params import (
     create_params,
     setup_db,
 )
+from pir.via.server import Server
 
 __all__ = [
     "Client",
+    "Server",
     "VIAPublicParams",
     "VIAQuery",
     "VIAAnswer",
