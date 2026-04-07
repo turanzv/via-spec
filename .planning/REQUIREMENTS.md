@@ -27,7 +27,7 @@ Requirements for VIA standard protocol (eliminates offline communication). Each 
 ### Testing
 
 - [x] **TST-01**: Unit tests for VIA params, client, and server modules
-- [ ] **TST-02**: End-to-end VIA PIR correctness test (query index, recover correct database element)
+- [x] **TST-02**: End-to-end VIA PIR correctness test (query index, recover correct database element)
 
 ### Vectors & Demo
 
@@ -82,7 +82,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SRV-01 | Phase 13 | Complete |
 | SRV-02 | Phase 13 | Complete |
 | TST-01 | Phase 13 | Complete |
-| TST-02 | Phase 13 | Pending |
+| TST-02 | Phase 13 | Complete |
 | VEC-01 | Phase 14 | Pending |
 | VEC-02 | Phase 14 | Pending |
 | DOC-01 | Phase 15 | Pending |
@@ -94,4 +94,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-04-01*
-*Last updated: 2026-04-01 after roadmap creation*
+*Last updated: 2026-04-07 after Phase 13 Plan 02 (e2e tests) complete*

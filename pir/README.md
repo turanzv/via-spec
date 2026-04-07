@@ -1,7 +1,7 @@
 # pir -- VIA-C PIR Reference Specification
 
 Pure-Python reference implementation of the VIA-C single-server Private
-Information Retrieval scheme (Menon & Wu, 2024). Provides a cross-language
+Information Retrieval scheme (Liu, Wang, Zhang, 2025). Provides a cross-language
 test suite so that any correct VIA-C implementation can validate itself
 against deterministic test vectors.
 
