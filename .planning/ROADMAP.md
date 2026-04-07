@@ -30,7 +30,7 @@
 
 - [x] **Phase 11: VIA Parameters and Types** - Parameter presets, frozen dataclasses, and database encoding for the VIA protocol (completed 2026-04-02)
 - [x] **Phase 12: VIA Client** - Per-query key generation, RGSW query construction, and asymmetric-moduli answer recovery (completed 2026-04-02)
-- [ ] **Phase 13: VIA Server and Protocol Tests** - 6-step answer pipeline (DMux, FirstDim, ModSwitch, RingSwitch x J, CMux, final ModSwitch) with unit and end-to-end tests
+- [x] **Phase 13: VIA Server and Protocol Tests** - 6-step answer pipeline (DMux, FirstDim, ModSwitch, RingSwitch x J, CMux, final ModSwitch) with unit and end-to-end tests (completed 2026-04-07)
 - [ ] **Phase 14: Test Vectors and Demo** - Deterministic cross-implementation vectors and demo script with per-step timing
 - [ ] **Phase 15: Documentation** - Module-level README for pir/via/ package
 
