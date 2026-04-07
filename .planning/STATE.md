@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: VIA Standard Protocol
-status: completed
-stopped_at: Completed 13-02-PLAN.md
-last_updated: "2026-04-07T20:47:12.381Z"
-last_activity: 2026-04-07
+status: executing
+stopped_at: Completed 14-01-PLAN.md
+last_updated: "2026-04-07T22:05:38Z"
+last_activity: 2026-04-07 -- Phase 14 plan 01 complete
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-  percent: 60
+  total_plans: 7
+  completed_plans: 6
+  percent: 71
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-01)
 
 **Core value:** Any correct VIA/VIA-C implementation can verify its correctness by passing this spec's test suite.
-**Current focus:** Phase 13 — via-server-and-protocol-tests
+**Current focus:** Phase 14 — test-vectors-and-demo
 
 ## Current Position
 
-Phase: 14
-Plan: Not started
-Status: Phase 13 complete — server + e2e tests done
-Last activity: 2026-04-07
+Phase: 14 (test-vectors-and-demo) — EXECUTING
+Plan: 2 of 2 (Plan 01 complete)
+Status: Executing Phase 14
+Last activity: 2026-04-07 -- Plan 01 complete (VIA-C migration + VIA demo)
 
-Progress: [######....] 60%
+Progress: [#######...] 71%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [######....] 60%
 | Phase 12 P02 | 8min | 2 tasks | 4 files |
 | Phase 13 P01 | 3min | 2 tasks | 3 files |
 | Phase 13 P02 | 2min | 2 tasks | 2 files |
+| Phase 14 P01 | 5min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Recent decisions affecting current work:
 - [Phase 13]: 6 module-level _helper functions for pipeline steps, extracted for independent unit testing
 - [Phase 13]: FirstDim extracted as standalone _first_dim helper for unit testability
 - [Phase 13]: Server already exported in __init__.py from 13-01; e2e test validates full roundtrip correctness
+- [Phase 14]: VIA sizes uses _bits_per_rgsw (direct RGSW, no LWE compression) -- structural difference from VIA-C sizes
+- [Phase 14]: VIA answer_size_bits asymmetric q3/q4 (mask at q3, body at q4) -- distinct from VIA-C symmetric RLWE
+- [Phase 14]: Package-scoped demos and vectors: pir/via/demo.py, pir/via_c/demo.py, tests/via_c/vectors/
 
 ### Research Flags
 
@@ -96,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-07T20:40:34Z
-Stopped at: Completed 13-02-PLAN.md
+Last session: 2026-04-07T22:05:38Z
+Stopped at: Completed 14-01-PLAN.md
 Resume file: None

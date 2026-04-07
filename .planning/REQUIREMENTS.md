@@ -32,7 +32,7 @@ Requirements for VIA standard protocol (eliminates offline communication). Each 
 ### Vectors & Demo
 
 - [ ] **VEC-01**: Cross-implementation test vectors with deterministic SHAKE-256 seeds for VIA protocol
-- [ ] **VEC-02**: Demo script with per-step timing and communication size reporting for VIA
+- [x] **VEC-02**: Demo script with per-step timing and communication size reporting for VIA
 
 ### Documentation
 
@@ -84,7 +84,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TST-01 | Phase 13 | Complete |
 | TST-02 | Phase 13 | Complete |
 | VEC-01 | Phase 14 | Pending |
-| VEC-02 | Phase 14 | Pending |
+| VEC-02 | Phase 14 | Complete |
 | DOC-01 | Phase 15 | Pending |
 
 **Coverage:**
@@ -94,4 +94,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-04-01*
-*Last updated: 2026-04-07 after Phase 13 Plan 02 (e2e tests) complete*
+*Last updated: 2026-04-07 after Phase 14 Plan 01 (VIA demo + sizes) complete*

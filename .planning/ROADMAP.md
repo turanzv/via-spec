@@ -85,7 +85,10 @@ Plans:
   1. Deterministic SHAKE-256-seeded test vectors exist in JSON format for the VIA protocol, following the established vector structure from v1.0
   2. A test loads and verifies VIA vectors, confirming reproducible protocol execution
   3. Demo script reports per-step timing and communication sizes (query, answer, public params = 0) for VIA
-**Plans**: TBD
+**Plans**: 1/2 plans complete
+Plans:
+- [x] 14-01-PLAN.md -- Migrate VIA-C artifacts to package-scoped locations, create VIA sizes.py and demo.py
+- [ ] 14-02-PLAN.md -- VIA deterministic test vectors and validation
 
 ### Phase 15: Documentation
 **Goal**: Developers unfamiliar with VIA can understand the pir/via/ package structure, API, and relationship to the paper
@@ -117,5 +120,5 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
 | 12. VIA Client | v1.1 | 2/2 | Complete    | 2026-04-02 |
 | 13. VIA Server and Protocol Tests | v1.1 | 2/2 | Complete    | 2026-04-07 |
-| 14. Test Vectors and Demo | v1.1 | 0/0 | Not started | - |
+| 14. Test Vectors and Demo | v1.1 | 1/2 | In progress | - |
 | 15. Documentation | v1.1 | 0/0 | Not started | - |
