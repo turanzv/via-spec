@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: VIA Standard Protocol
-status: completed
-stopped_at: Completed 13-02-PLAN.md
-last_updated: "2026-04-07T20:47:12.381Z"
-last_activity: 2026-04-07
+status: executing
+stopped_at: Completed 14-02-PLAN.md
+last_updated: "2026-04-07T22:05:07.976Z"
+last_activity: 2026-04-07 -- Completed 14-02-PLAN.md
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 5
-  completed_plans: 5
-  percent: 60
+  total_plans: 7
+  completed_plans: 6
+  percent: 85
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-04-01)
 
 ## Current Position
 
-Phase: 14
-Plan: Not started
-Status: Phase 13 complete — server + e2e tests done
-Last activity: 2026-04-07
+Phase: 14 (test-vectors-and-demo) — EXECUTING
+Plan: 2 of 2
+Status: Completed 14-02-PLAN.md
+Last activity: 2026-04-07 -- Completed 14-02-PLAN.md
 
-Progress: [######....] 60%
+Progress: [########..] 85%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [######....] 60%
 | Phase 12 P02 | 8min | 2 tasks | 4 files |
 | Phase 13 P01 | 3min | 2 tasks | 3 files |
 | Phase 13 P02 | 2min | 2 tasks | 2 files |
+| Phase 14 P02 | 2min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,7 @@ Recent decisions affecting current work:
 - [Phase 13]: 6 module-level _helper functions for pipeline steps, extracted for independent unit testing
 - [Phase 13]: FirstDim extracted as standalone _first_dim helper for unit testability
 - [Phase 13]: Server already exported in __init__.py from 13-01; e2e test validates full roundtrip correctness
+- [Phase 14]: Two-key pipeline instrumentation: sk1 for steps 1-3, sk2 for steps 4-6
 
 ### Research Flags
 
@@ -96,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-07T20:40:34Z
-Stopped at: Completed 13-02-PLAN.md
+Last session: 2026-04-07T22:05:07.974Z
+Stopped at: Completed 14-02-PLAN.md
 Resume file: None

@@ -117,5 +117,5 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
 | 12. VIA Client | v1.1 | 2/2 | Complete    | 2026-04-02 |
 | 13. VIA Server and Protocol Tests | v1.1 | 2/2 | Complete    | 2026-04-07 |
-| 14. Test Vectors and Demo | v1.1 | 0/0 | Not started | - |
+| 14. Test Vectors and Demo | v1.1 | 1/2 | In progress | - |
 | 15. Documentation | v1.1 | 0/0 | Not started | - |
