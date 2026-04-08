@@ -36,7 +36,7 @@ Requirements for VIA standard protocol (eliminates offline communication). Each 
 
 ### Documentation
 
-- [ ] **DOC-01**: Module-level README.md for pir/via/ package
+- [x] **DOC-01**: Module-level README.md for pir/via/ package
 
 ## Future Requirements
 
@@ -85,7 +85,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TST-02 | Phase 13 | Complete |
 | VEC-01 | Phase 14 | Complete |
 | VEC-02 | Phase 14 | Complete |
-| DOC-01 | Phase 15 | Pending |
+| DOC-01 | Phase 15 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 13 total

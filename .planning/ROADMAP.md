@@ -32,7 +32,7 @@
 - [x] **Phase 12: VIA Client** - Per-query key generation, RGSW query construction, and asymmetric-moduli answer recovery (completed 2026-04-02)
 - [x] **Phase 13: VIA Server and Protocol Tests** - 6-step answer pipeline (DMux, FirstDim, ModSwitch, RingSwitch x J, CMux, final ModSwitch) with unit and end-to-end tests (completed 2026-04-07)
 - [x] **Phase 14: Test Vectors and Demo** - Deterministic cross-implementation vectors and demo script with per-step timing (completed 2026-04-07)
-- [ ] **Phase 15: Documentation** - Module-level README for pir/via/ package
+- [x] **Phase 15: Documentation** - Module-level README for pir/via/ package (completed 2026-04-08)
 
 ## Phase Details
 
@@ -85,10 +85,10 @@ Plans:
   1. Deterministic SHAKE-256-seeded test vectors exist in JSON format for the VIA protocol, following the established vector structure from v1.0
   2. A test loads and verifies VIA vectors, confirming reproducible protocol execution
   3. Demo script reports per-step timing and communication sizes (query, answer, public params = 0) for VIA
-**Plans**: 1/2 plans complete
+**Plans**: 2/2 plans complete
 Plans:
 - [x] 14-01-PLAN.md -- Migrate VIA-C artifacts to package-scoped locations, create VIA sizes.py and demo.py
-- [ ] 14-02-PLAN.md -- VIA deterministic test vectors and validation
+- [x] 14-02-PLAN.md -- VIA deterministic test vectors and validation
 
 ### Phase 15: Documentation
 **Goal**: Developers unfamiliar with VIA can understand the pir/via/ package structure, API, and relationship to the paper
@@ -97,7 +97,9 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. pir/via/README.md exists with API reference, module descriptions, and cross-references to paper Figure 4
   2. README documents the key differences between VIA and VIA-C (no offline communication, direct RGSW queries, ring switch before CMux)
-**Plans**: TBD
+**Plans**: 1/1 plans complete
+Plans:
+- [x] 15-01-PLAN.md -- VIA module README.md with API docs, parameter presets, key differences from VIA-C
 
 ## Progress
 
@@ -120,5 +122,5 @@ Phases execute in numeric order: 11 -> 12 -> 13 -> 14 -> 15
 | 11. VIA Parameters and Types | v1.1 | 1/1 | Complete    | 2026-04-02 |
 | 12. VIA Client | v1.1 | 2/2 | Complete    | 2026-04-02 |
 | 13. VIA Server and Protocol Tests | v1.1 | 2/2 | Complete    | 2026-04-07 |
-| 14. Test Vectors and Demo | v1.1 | 1/2 | Complete    | 2026-04-07 |
-| 15. Documentation | v1.1 | 0/0 | Not started | - |
+| 14. Test Vectors and Demo | v1.1 | 2/2 | Complete    | 2026-04-07 |
+| 15. Documentation | v1.1 | 1/1 | Complete    | 2026-04-08 |
