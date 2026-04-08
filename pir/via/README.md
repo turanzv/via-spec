@@ -35,7 +35,7 @@ class Server:
 ```
 
 - **`__init__`** -- Encode the database into an I x J matrix of ring elements via `setup_db`.
-- **`answer`** -- Execute the 6-step pipeline: DMux, FirstDim, ModSwitch, RingSwitch x J, CMux, FinalModSwitch (SEC: VIA Figure 4).
+- **`answer`** -- Execute the 6-step pipeline: DMux, ModSwitch, FirstDim, RingSwitch x J, CMux, FinalModSwitch (SEC: VIA Figure 4).
 
 ## Parameter Presets
 
