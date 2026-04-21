@@ -1,3 +1,19 @@
+import sys
+import os
+
+# Read .env file and extract the path to the lattice estimator
+lattice_estimator_path = None
+with open(".env", "r") as f:
+    for line in f:
+        if line.strip().startswith("LATTICE_ESTIMATOR_PATH="):
+            lattice_estimator_path = line.strip().split("=", 1)[1]
+            break
+
+if not lattice_estimator_path:
+    raise RuntimeError("LATTICE_ESTIMATOR_PATH not found in .env file.")
+
+sys.path.append(lattice_estimator_path)
+
 from estimator import *
 from estimator.nd import NoiseDistribution as ND
 
